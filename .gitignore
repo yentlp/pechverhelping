@@ -1,0 +1,12 @@
+# Persoonlijke databasegegevens
+/config/database.php
+
+# Persoonlijke instellingen en geheime gegevens
+.env
+.env.*
+
+# Bestanden die macOS automatisch maakt
+.DS_Store
+
+# Instellingen van VS Code
+.vscode/
