@@ -1,0 +1,669 @@
+/* =========================
+   ALGEMEEN
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #101828;
+    background: #ffffff;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.container {
+    width: min(1120px, 90%);
+    margin: 0 auto;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    background: white;
+    height: 64px;
+    display: flex;
+    align-items: center;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    width: 34px;
+    height: 34px;
+
+    background: #0c2d52;
+    color: white;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    font-weight: bold;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-text strong {
+    font-size: 15px;
+}
+
+.logo-text span {
+    font-size: 7px;
+    letter-spacing: 1px;
+    color: #667085;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 35px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 8px;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn {
+    display: inline-block;
+
+    padding: 13px 20px;
+
+    border-radius: 4px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-small {
+    padding: 8px 14px;
+    font-size: 11px;
+}
+
+.btn-orange {
+    background: #ff6b00;
+    color: white;
+}
+
+.btn-orange:hover {
+    background: #e95f00;
+}
+
+.btn-light {
+    background: white;
+    color: #0c2d52;
+}
+
+.btn-outline {
+    border: 1px solid #d0d5dd;
+}
+
+.btn-dark-outline {
+    border: 1px solid #ffffff;
+    color: white;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    background: #0d2e52;
+    color: white;
+
+    min-height: 520px;
+
+    display: flex;
+    align-items: center;
+}
+
+.hero-content {
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+.eyebrow {
+    color: #ff7900;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 1.6px;
+
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.08;
+
+    max-width: 650px;
+
+    margin-bottom: 25px;
+}
+
+.hero-description {
+    max-width: 570px;
+
+    color: #c8d3df;
+
+    font-size: 14px;
+    line-height: 1.7;
+
+    margin-bottom: 25px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 12px;
+
+    margin-bottom: 30px;
+}
+
+.hero-features {
+    display: flex;
+    gap: 30px;
+
+    font-size: 11px;
+}
+
+.hero-features span::first-letter {
+    color: #ff6b00;
+}
+
+
+/* =========================
+   SECTIONS
+========================= */
+
+.section {
+    padding: 80px 0;
+}
+
+.section h2 {
+    color: #101828;
+
+    font-size: 30px;
+
+    margin-bottom: 10px;
+}
+
+.orange-text {
+    color: #ff6b00;
+}
+
+.section-description {
+    color: #667085;
+
+    max-width: 650px;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    margin-bottom: 35px;
+}
+
+
+/* =========================
+   HOE WERKT HET
+========================= */
+
+.how-it-works {
+    background: #f8fafc;
+}
+
+.steps {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 20px;
+}
+
+.step-card {
+    background: white;
+
+    padding: 25px;
+
+    border: 1px solid #e4e7ec;
+
+    border-radius: 10px;
+
+    min-height: 190px;
+}
+
+.step-icon {
+    width: 36px;
+    height: 36px;
+
+    background: #0d2e52;
+    color: white;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 8px;
+
+    margin-bottom: 18px;
+}
+
+.step-card span {
+    font-size: 10px;
+    color: #667085;
+}
+
+.step-card h3 {
+    font-size: 15px;
+
+    margin: 7px 0 12px;
+}
+
+.step-card p {
+    color: #667085;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   PRICING
+========================= */
+
+.pricing {
+    background: #edf3f8;
+}
+
+.pricing-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 20px;
+
+    align-items: stretch;
+}
+
+.price-card {
+    position: relative;
+
+    background: white;
+
+    padding: 28px;
+
+    border-radius: 12px;
+
+    border: 1px solid #e4e7ec;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+
+    display: flex;
+    flex-direction: column;
+}
+
+.price-card.popular {
+    border: 2px solid #ff6b00;
+}
+
+.popular-label {
+    position: absolute;
+
+    right: 20px;
+    top: -12px;
+
+    background: #ff6b00;
+    color: white;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 8px;
+    font-weight: bold;
+}
+
+.price-card h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.price {
+    display: flex;
+    align-items: baseline;
+
+    gap: 5px;
+
+    margin-bottom: 8px;
+}
+
+.price strong {
+    font-size: 30px;
+    color: #0d2e52;
+}
+
+.price span {
+    color: #667085;
+    font-size: 11px;
+}
+
+.price-card > .orange-text {
+    font-size: 11px;
+    font-weight: bold;
+
+    margin-bottom: 15px;
+}
+
+.price-description {
+    color: #667085;
+
+    font-size: 11px;
+    line-height: 1.5;
+
+    min-height: 50px;
+
+    margin-bottom: 18px;
+}
+
+.price-card ul {
+    list-style: none;
+
+    margin-bottom: 25px;
+
+    flex: 1;
+}
+
+.price-card li {
+    font-size: 11px;
+
+    margin-bottom: 11px;
+
+    line-height: 1.4;
+}
+
+.price-card li::first-letter {
+    color: #ff6b00;
+}
+
+.price-button {
+    text-align: center;
+    width: 100%;
+}
+
+.pricing-note {
+    color: #667085;
+
+    font-size: 10px;
+
+    margin-top: 25px;
+}
+
+
+/* =========================
+   CTA
+========================= */
+
+.cta {
+    background: #0d2e52;
+    color: white;
+
+    padding: 65px 0;
+}
+
+.cta h2 {
+    font-size: 30px;
+
+    margin-bottom: 18px;
+}
+
+.cta > .container > p:not(.eyebrow) {
+    color: #c8d3df;
+
+    max-width: 650px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    margin-bottom: 25px;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    background: #082442;
+    color: white;
+
+    padding: 40px 0 20px;
+}
+
+.footer-grid {
+    display: grid;
+
+    grid-template-columns: 2fr 1fr 1fr;
+
+    gap: 50px;
+}
+
+.footer strong {
+    font-size: 14px;
+}
+
+.footer p {
+    color: #aebccc;
+
+    font-size: 10px;
+    line-height: 1.6;
+
+    margin-top: 12px;
+
+    max-width: 350px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    font-size: 10px;
+
+    color: #c7d1dc;
+}
+
+.footer-contact {
+    font-size: 10px;
+}
+
+.footer-contact p {
+    margin: 0 0 8px;
+}
+
+.copyright {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+    margin-top: 30px;
+    padding-top: 20px;
+
+    color: #7f91a5;
+
+    font-size: 9px;
+}
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+
+    .nav-links {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 40px;
+    }
+
+    .steps,
+    .pricing-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .price-card {
+        max-width: 550px;
+    }
+
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+
+    .container {
+        width: 88%;
+    }
+
+    .header {
+        height: 60px;
+    }
+
+    .logo-text span {
+        display: none;
+    }
+
+    .nav-actions .btn-outline {
+        display: none;
+    }
+
+    .nav-actions .btn {
+        font-size: 9px;
+        padding: 8px 10px;
+    }
+
+
+    /* HERO */
+
+    .hero {
+        min-height: auto;
+    }
+
+    .hero-content {
+        padding-top: 70px;
+        padding-bottom: 70px;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .hero-buttons .btn {
+        text-align: center;
+    }
+
+    .hero-features {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+
+    /* SECTIONS */
+
+    .section {
+        padding: 60px 0;
+    }
+
+    .section h2,
+    .cta h2 {
+        font-size: 25px;
+    }
+
+
+    /* CARDS */
+
+    .steps,
+    .pricing-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    /* CTA */
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+    .cta-buttons .btn {
+        text-align: center;
+    }
+
+
+    /* FOOTER */
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+}
