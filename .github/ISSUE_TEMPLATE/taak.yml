@@ -68,15 +68,3 @@ body:
       placeholder: "Ik weet niet hoe ik in SVG een lijn teken."
     validations:
       required: true
-
-  - type: checkboxes
-    id: afspraken
-    attributes:
-      label: "🤝 Afspraken"
-      options:
-        - label: "Dit issue staat op mijn project-bord. Ik zet het op 'In progress' zodra ik begin."
-          required: true
-        - label: "Elke commit voor dit issue bevat `Refs #nummer`."
-          required: true
-        - label: "Ik sluit dit issue met een commit die `Fixes #nummer` én mijn eigen reflectie bevat."
-          required: true
