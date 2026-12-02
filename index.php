@@ -12,8 +12,6 @@
 
 <body>
 
-    <!-- ================= HEADER ================= -->
-
     <header class="header">
         <div class="container nav">
 
@@ -43,8 +41,6 @@
 
 
     <main>
-
-        <!-- ================= HERO ================= -->
 
         <section class="hero">
 
@@ -84,9 +80,6 @@
             </div>
 
         </section>
-
-
-        <!-- ================= HOE WERKT HET ================= -->
 
         <section class="how-it-works section">
 
@@ -157,9 +150,6 @@
             </div>
 
         </section>
-
-
-        <!-- ================= ABONNEMENTEN ================= -->
 
         <section class="pricing section">
 
