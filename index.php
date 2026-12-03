@@ -33,7 +33,7 @@
 
             <div class="nav-actions">
                 <a href="#" class="btn btn-small btn-outline">Inloggen</a>
-                <a href="#" class="btn btn-small btn-orange">Account aanmaken</a>
+                <a href="register.php" class="btn btn-small btn-orange">Account aanmaken</a>
             </div>
 
         </div>
@@ -195,7 +195,7 @@
                             <li>✓ Eén voertuig registreren</li>
                         </ul>
 
-                        <a href="#" class="btn btn-orange price-button">
+                        <a href="register.php" class="btn btn-orange price-button">
                             Account aanmaken
                         </a>
 
@@ -232,7 +232,7 @@
                             <li>✓ Voorrang bij piekmomenten</li>
                         </ul>
 
-                        <a href="#" class="btn btn-orange price-button">
+                        <a href="register.php" class="btn btn-orange price-button">
                             Account aanmaken
                         </a>
 
@@ -267,7 +267,7 @@
                             <li>✓ Prioritaire interventie binnen 30 minuten</li>
                         </ul>
 
-                        <a href="#" class="btn btn-orange price-button">
+                        <a href="register.php" class="btn btn-orange price-button">
                             Account aanmaken
                         </a>
 
@@ -303,7 +303,7 @@
 
                 <div class="cta-buttons">
 
-                    <a href="#" class="btn btn-orange">
+                    <a href="register.php" class="btn btn-orange">
                         Account aanmaken
                     </a>
 
@@ -339,7 +339,7 @@
             <div class="footer-links">
                 <a href="#">Home</a>
                 <a href="#">Inloggen</a>
-                <a href="#">Account aanmaken</a>
+                <a href="register.php">Account aanmaken</a>
             </div>
 
 
