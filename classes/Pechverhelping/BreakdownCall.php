@@ -15,11 +15,27 @@ class BreakdownCall
 
 
         // Get unassigned open calls, starting with the oldest
-        $sql = "SELECT id, location, problem_description, created_at
-                FROM breakdown_calls
-                WHERE status = :status
-                AND mechanic_id IS NULL
-                ORDER BY created_at ASC, id ASC";
+       $sql = "SELECT
+            breakdown_calls.id,
+            breakdown_calls.location,
+            breakdown_calls.problem_description,
+            breakdown_calls.created_at,
+            users.first_name,
+            users.last_name,
+            vehicles.license_plate,
+            vehicles.brand,
+            vehicles.model,
+            vehicles.color
+        FROM breakdown_calls
+        INNER JOIN memberships
+            ON breakdown_calls.membership_id = memberships.id
+        INNER JOIN vehicles
+            ON memberships.vehicle_id = vehicles.id
+        INNER JOIN users
+            ON vehicles.user_id = users.id
+        WHERE breakdown_calls.status = :status
+        AND breakdown_calls.mechanic_id IS NULL
+        ORDER BY breakdown_calls.created_at ASC, breakdown_calls.id ASC";
 
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(':status', 'open');

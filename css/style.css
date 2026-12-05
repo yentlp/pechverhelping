@@ -1393,6 +1393,12 @@ a {
     cursor: not-allowed;
 }
 
+.call-dialog .call-dialog-reference {
+    color: #667085;
+    font-size: 13px;
+    margin-top: 6px;
+    margin-bottom: 0;
+}
 
 /* Tablet and desktop */
 

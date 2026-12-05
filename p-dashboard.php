@@ -208,17 +208,31 @@ $today = $dateFormatter->format(time());
                             <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at']); ?></p>
 
                             <button type="button" class="open-call-details">Bekijk details</button>
-                            <dialog class="call-dialog" aria-labelledby="call-title-<?php echo $call['id']; ?>">
+                            <dialog class="call-dialog"
+                                aria-labelledby="call-title-<?php echo htmlspecialchars($call['id']); ?>">
 
                                 <div class="call-dialog-header">
-                                    <h2 id="call-title-<?php echo $call['id']; ?>">
-                                        Oproep #<?php echo htmlspecialchars($call['id']); ?>
-                                    </h2>
 
-                                    <button type="button" class="close-call-details" aria-label="Sluiten">
+                                    <div>
+                                        <h2 id="call-title-<?php echo htmlspecialchars($call['id']); ?>">
+                                            <?php echo htmlspecialchars($call['first_name']); ?>
+                                            <?php echo htmlspecialchars($call['last_name']); ?>
+                                        </h2>
+
+                                        <p class="call-dialog-reference">
+                                            Oproep #<?php echo htmlspecialchars($call['id']); ?>
+                                        </p>
+                                    </div>
+
+                                    <button type="button"
+                                        class="close-call-details"
+                                        aria-label="Sluiten">
                                         &times;
                                     </button>
+
                                 </div>
+
+                                <h3>Oproep</h3>
 
                                 <p>
                                     <strong>Locatie:</strong>
@@ -235,7 +249,31 @@ $today = $dateFormatter->format(time());
                                     <?php echo htmlspecialchars($call['created_at']); ?>
                                 </p>
 
+
+                                <h3>Voertuig</h3>
+
+                                <p>
+                                    <strong>Nummerplaat:</strong>
+                                    <?php echo htmlspecialchars($call['license_plate']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Merk:</strong>
+                                    <?php echo htmlspecialchars($call['brand']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Model:</strong>
+                                    <?php echo htmlspecialchars($call['model']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Kleur:</strong>
+                                    <?php echo htmlspecialchars($call['color']); ?>
+                                </p>
+
                                 <div class="call-dialog-actions">
+
                                     <button type="button" disabled>
                                         Oproep aannemen
                                     </button>
@@ -243,6 +281,7 @@ $today = $dateFormatter->format(time());
                                     <button type="button" disabled>
                                         Oproep weigeren
                                     </button>
+
                                 </div>
 
                             </dialog>
