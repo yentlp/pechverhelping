@@ -1217,10 +1217,32 @@ a {
 ========================= */
 
 @media (min-width: 1100px) {
+
+    /* Fit the dashboard within the browser window */
+    .mechanic-dashboard-page {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Keep the navigation at its normal height */
+    .mechanic-topbar {
+        flex-shrink: 0;
+    }
+
+    /* Place the dashboard and open calls next to each other */
     .mechanic-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 360px;
-        min-height: calc(100vh - 72px);
+        flex: 1;
+        min-height: 0;
+    }
+
+    /* Allow each panel to scroll when its content is too long */
+    .mechanic-content,
+    .mechanic-open-panel {
+        min-height: 0;
+        overflow-y: auto;
     }
 
     .mechanic-content {
