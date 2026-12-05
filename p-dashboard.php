@@ -3,14 +3,19 @@
 require_once(__DIR__ . "/bootstrap.php");
 
 use Pechverhelping\BreakdownCall;
+use Pechverhelping\Mechanic;
 
 // Get the open calls from the database
 $breakdownCall = new BreakdownCall();
 $openCalls = $breakdownCall->getOpenCalls();
 
-// Temporary mechanic ID for local development.
+// Temporary mechanic ID for local development
 $mechanicId = 6;
 $activeCalls = $breakdownCall->getActiveCalls($mechanicId);
+
+// Get the selected mechanic
+$mechanic = new Mechanic();
+$mechanicData = $mechanic->getById($mechanicId);
 
 // Dutch labels for active call statuses.
 $statusLabels = [
@@ -88,7 +93,11 @@ $today = $dateFormatter->format(time());
                     <p class="mechanic-page-label">DASHBOARD</p>
 
                     <!-- Temporary example content -->
-                    <h1>Welkom, Alex</h1>
+                    <?php if ($mechanicData): ?>
+                        <h1>Welkom, <?php echo htmlspecialchars($mechanicData['first_name']); ?></h1>
+                    <?php else: ?>
+                        <h1>Welkom, pechverhelper</h1>
+                    <?php endif; ?>
                     <p class="mechanic-page-date"><?php echo htmlspecialchars($today); ?></p>
                 </header>
 
