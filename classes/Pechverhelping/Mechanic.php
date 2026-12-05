@@ -12,7 +12,7 @@ class Mechanic
         $conn = $db->connect();
 
         // Get the name of the selected user
-        $sql = "SELECT first_name
+        $sql = "SELECT first_name, last_name
                 FROM users
                 WHERE id = :id";
 

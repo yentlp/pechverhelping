@@ -99,9 +99,8 @@ $today = $dateFormatter->format(time());
                         Dashboard
                     </a>
                 </li>
-                <li><span>Open oproepen</span></li>
                 <li><span>Mijn oproepen</span></li>
-                <li><span>Geschiedenis</span></li>
+                <li><a href="p-geschiedenis.php">Geschiedenis</a></li>
             </ul>
         </nav>
 
@@ -141,8 +140,6 @@ $today = $dateFormatter->format(time());
                             <h2 id="active-calls-title">Mijn actieve oproep</h2>
                             <p>Deze oproepen zijn aan jou toegewezen.</p>
                         </div>
-
-                        <span class="mechanic-count"><span class="mechanic-count"><?php echo count($activeCalls); ?> oproep(en)</span></span>
                     </div>
 
                     <div class="mechanic-calls">
@@ -193,18 +190,7 @@ $today = $dateFormatter->format(time());
                     </div>
                 </section>
 
-                <section class="mechanic-history"
-                    aria-labelledby="history-title">
-
-                    <div>
-                        <h2 id="history-title">Geschiedenis</h2>
-                        <p>Bekijk later je afgewerkte oproepen.</p>
-                    </div>
-
-                    <span class="mechanic-coming-soon">
-                        Binnenkort beschikbaar
-                    </span>
-                </section>
+                
 
             </div>
 
