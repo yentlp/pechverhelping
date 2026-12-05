@@ -1,0 +1,161 @@
+<?php
+
+require_once(__DIR__ . "/bootstrap.php");
+
+?>
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard pechverhelper | Pechverhelping</title>
+
+    <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+
+<body class="mechanic-dashboard-page">
+
+    <header class="mechanic-topbar">
+
+        <a href="index.php" class="mechanic-topbar-logo">
+            <span class="mechanic-topbar-logo-icon" aria-hidden="true">↔</span>
+
+            <span>
+                <strong>Pechverhelping</strong>
+                <small>VLAANDEREN • 24/7</small>
+            </span>
+        </a>
+
+        <nav aria-label="Navigatie pechverhelper">
+            <ul class="mechanic-topbar-nav">
+                <li>
+                    <a href="p-dashboard.php" class="is-active" aria-current="page">
+                        Dashboard
+                    </a>
+                </li>
+                <li><span>Open oproepen</span></li>
+                <li><span>Mijn oproepen</span></li>
+                <li><span>Geschiedenis</span></li>
+            </ul>
+        </nav>
+
+        <span class="mechanic-topbar-role">Pechverhelper</span>
+
+    </header>
+
+    <div class="mechanic-layout">
+
+        <main class="mechanic-content">
+
+            <div class="mechanic-content-inner">
+
+                <header class="mechanic-page-header">
+                    <p class="mechanic-page-label">DASHBOARD</p>
+
+                    <!-- Temporary example content -->
+                    <h1>Welkom, Alex</h1>
+                    <p class="mechanic-page-date">Zaterdag 5 december</p>
+                </header>
+
+                <section class="mechanic-section"
+                         aria-labelledby="active-calls-title">
+
+                    <div class="mechanic-section-heading">
+                        <div>
+                            <h2 id="active-calls-title">Mijn actieve oproepen</h2>
+                            <p>Deze oproepen zijn aan jou toegewezen.</p>
+                        </div>
+
+                        <span class="mechanic-count">1 oproep</span>
+                    </div>
+
+                    <div class="mechanic-calls">
+
+                        <article class="mechanic-call">
+                            <span class="mechanic-status mechanic-status-active">
+                                In behandeling
+                            </span>
+
+                            <h3>Oproep #98</h3>
+
+                            <p><strong>Locatie:</strong> Gent</p>
+                            <p><strong>Probleem:</strong> Motor valt stil</p>
+                            <p><strong>Binnengekomen:</strong> 09:45</p>
+
+                            <span class="mechanic-coming-soon">
+                                Details bekijken volgt later
+                            </span>
+                        </article>
+
+                    </div>
+                </section>
+
+                <section class="mechanic-history"
+                         aria-labelledby="history-title">
+
+                    <div>
+                        <h2 id="history-title">Geschiedenis</h2>
+                        <p>Bekijk later je afgewerkte oproepen.</p>
+                    </div>
+
+                    <span class="mechanic-coming-soon">
+                        Binnenkort beschikbaar
+                    </span>
+                </section>
+
+            </div>
+
+        </main>
+
+        <aside class="mechanic-open-panel"
+               aria-labelledby="open-calls-title">
+
+            <div class="mechanic-open-panel-heading">
+                <h2 id="open-calls-title">Open oproepen</h2>
+                <p>De oudste oproep staat bovenaan.</p>
+            </div>
+
+            <div class="mechanic-open-list">
+
+                <article class="mechanic-open-card">
+                    <span class="mechanic-status mechanic-status-open">
+                        Open
+                    </span>
+
+                    <h3>Oproep #101</h3>
+
+                    <p><strong>Locatie:</strong> Leuven</p>
+                    <p><strong>Probleem:</strong> Wagen start niet</p>
+                    <p><strong>Binnengekomen:</strong> 10:30</p>
+
+                    <span class="mechanic-coming-soon">
+                        Details bekijken volgt later
+                    </span>
+                </article>
+
+                <article class="mechanic-open-card">
+                    <span class="mechanic-status mechanic-status-open">
+                        Open
+                    </span>
+
+                    <h3>Oproep #102</h3>
+
+                    <p><strong>Locatie:</strong> Mechelen</p>
+                    <p><strong>Probleem:</strong> Platte band</p>
+                    <p><strong>Binnengekomen:</strong> 11:15</p>
+
+                    <span class="mechanic-coming-soon">
+                        Details bekijken volgt later
+                    </span>
+                </article>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</body>
+</html>

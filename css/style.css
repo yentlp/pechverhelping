@@ -877,3 +877,363 @@ a {
     }
 
 }
+/* =========================
+   PECHVERHELPER DASHBOARD
+========================= */
+
+/* Page */
+
+.mechanic-dashboard-page {
+    min-height: 100vh;
+    background: #f3f6f9;
+}
+
+
+/* Navigation */
+
+.mechanic-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    background: #0d2e52;
+    color: #ffffff;
+    padding: 18px 20px;
+}
+
+.mechanic-topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+}
+
+.mechanic-topbar-logo-icon {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+
+    background: #ff6b00;
+    color: #ffffff;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.mechanic-topbar-logo strong,
+.mechanic-topbar-logo small {
+    display: block;
+}
+
+.mechanic-topbar-logo strong {
+    font-size: 15px;
+}
+
+.mechanic-topbar-logo small {
+    color: #c8d3df;
+    font-size: 8px;
+    letter-spacing: 1px;
+    margin-top: 3px;
+}
+
+.mechanic-topbar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+}
+
+.mechanic-topbar-nav a,
+.mechanic-topbar-nav span {
+    display: block;
+    border-radius: 6px;
+    color: #c8d3df;
+    font-size: 13px;
+    padding: 9px 12px;
+}
+
+.mechanic-topbar-nav a.is-active {
+    background: #ffffff;
+    color: #0d2e52;
+    font-weight: 700;
+}
+
+.mechanic-topbar-role {
+    color: #c8d3df;
+    font-size: 13px;
+}
+
+
+/* Layout: mobile first */
+
+.mechanic-layout {
+    display: block;
+}
+
+.mechanic-content {
+    padding: 32px 20px 56px;
+}
+
+.mechanic-content-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+
+/* Welcome */
+
+.mechanic-page-header {
+    margin-bottom: 36px;
+}
+
+.mechanic-page-label {
+    color: #a84300;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.mechanic-page-header h1 {
+    color: #0d2e52;
+    font-size: 28px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.mechanic-page-date {
+    color: #667085;
+    font-size: 14px;
+}
+
+
+/* Active calls */
+
+.mechanic-section {
+    margin-bottom: 40px;
+}
+
+.mechanic-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.mechanic-section-heading h2 {
+    color: #101828;
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.mechanic-section-heading p {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mechanic-count {
+    color: #475467;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mechanic-calls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+.mechanic-call {
+    background: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.mechanic-call h3 {
+    color: #101828;
+    font-size: 18px;
+    margin: 16px 0;
+}
+
+.mechanic-call p {
+    color: #475467;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.mechanic-call p strong {
+    color: #101828;
+}
+
+
+/* Status labels */
+
+.mechanic-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mechanic-status-active {
+    background: #e8f1fb;
+    color: #0d2e52;
+}
+
+.mechanic-status-open {
+    background: #fff3e8;
+    color: #a84300;
+}
+
+
+/* Text for features that will be added later */
+
+.mechanic-coming-soon {
+    display: inline-block;
+    color: #667085;
+    font-size: 13px;
+    margin-top: 16px;
+}
+
+
+/* History */
+
+.mechanic-history {
+    background: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.mechanic-history h2 {
+    color: #101828;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.mechanic-history p {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* Open calls panel */
+
+.mechanic-open-panel {
+    background: #eaf0f6;
+    border-top: 1px solid #d0d5dd;
+    padding: 28px 20px;
+}
+
+.mechanic-open-panel-heading {
+    margin-bottom: 20px;
+}
+
+.mechanic-open-panel-heading h2 {
+    color: #0d2e52;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.mechanic-open-panel-heading p {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mechanic-open-list {
+    display: grid;
+    gap: 16px;
+}
+
+.mechanic-open-card {
+    background: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.mechanic-open-card h3 {
+    color: #101828;
+    font-size: 17px;
+    margin: 14px 0;
+}
+
+.mechanic-open-card p {
+    color: #475467;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.mechanic-open-card strong {
+    color: #101828;
+}
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (min-width: 700px) {
+    .mechanic-content {
+        padding: 48px 32px 72px;
+    }
+
+    .mechanic-page-header h1 {
+        font-size: 34px;
+    }
+
+    .mechanic-calls {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mechanic-history {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    .mechanic-history .mechanic-coming-soon {
+        margin-top: 0;
+    }
+}
+
+
+/* =========================
+   DESKTOP
+========================= */
+
+@media (min-width: 1100px) {
+    .mechanic-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        min-height: calc(100vh - 72px);
+    }
+
+    .mechanic-content {
+        padding: 56px 48px 80px;
+    }
+
+    .mechanic-page-header h1 {
+        font-size: 38px;
+    }
+
+    .mechanic-open-panel {
+        border-top: 0;
+        border-left: 1px solid #d0d5dd;
+        padding: 40px 24px;
+    }
+}
