@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 26.10.0, for macos15 (arm64)
 --
--- Host: 127.0.0.1    Database: roadside_assistance
+-- Host: 127.0.0.1    Database: test_roadside
 -- ------------------------------------------------------
 -- Server version	8.0.44
 
