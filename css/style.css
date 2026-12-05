@@ -877,3 +877,155 @@ a {
     }
 
 }
+
+
+/* =========================
+   KLANTENZONE (dashboard + profiel)
+========================= */
+
+.account-page {
+    min-height: 100vh;
+    background: #f3f6f9;
+}
+
+.account-page .header {
+    height: auto;
+    padding: 12px 0;
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.account-page .nav {
+    flex-wrap: wrap;
+    gap: 12px 30px;
+}
+
+.account-nav {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475467;
+}
+
+.account-nav a:hover,
+.account-nav a[aria-current="page"] {
+    color: #ff6b00;
+}
+
+.account-main {
+    padding: 40px 0 64px;
+}
+
+.account-intro {
+    margin-bottom: 28px;
+    color: #475467;
+}
+
+.account-intro h1 {
+    color: #0d2e52;
+    font-size: 32px;
+    line-height: 1.15;
+    margin-bottom: 10px;
+}
+
+.account-intro > p:not(.eyebrow) {
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 520px;
+    margin-bottom: 20px;
+}
+
+.dashboard-grid {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.account-card {
+    background: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(16, 24, 40, 0.08);
+    padding: 24px;
+}
+
+.account-card h2 {
+    color: #101828;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.account-card-value {
+    color: #0d2e52;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.account-card-text {
+    color: #667085;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.account-card-link {
+    color: #ff6b00;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-card-link:hover {
+    text-decoration: underline;
+}
+
+.account-list {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.account-list dt {
+    color: #667085;
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.account-list dd {
+    color: #101828;
+    font-size: 15px;
+}
+
+.account-form-card {
+    max-width: 640px;
+}
+
+.account-form-card h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+@media (min-width: 700px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .account-intro h1 {
+        font-size: 40px;
+    }
+
+    .account-card {
+        padding: 28px;
+    }
+
+    .account-page .footer {
+    padding: 20px 0;
+}
+
+.account-page .copyright {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+}
+}
