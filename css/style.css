@@ -1410,3 +1410,171 @@ a {
         padding: 40px 24px;
     }
 }
+
+/* =========================
+   CALL DETAILS POP-UP
+========================= */
+
+/* Button on the open call card */
+.open-call-details {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 16px;
+
+    background: #0d2e52;
+    color: #ffffff;
+    border: 0;
+    border-radius: 6px;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.open-call-details:hover {
+    background: #164573;
+}
+
+
+/* Pop-up window */
+
+.call-dialog {
+    /* Keep the pop-up inside the visible screen */
+    width: calc(100% - 32px);
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+
+    /* Center the pop-up */
+    margin: auto;
+
+    padding: 24px;
+    overflow-y: auto;
+
+    background: #ffffff;
+    color: #101828;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(16, 24, 40, 0.25);
+}
+
+/* Darken the page behind the pop-up */
+.call-dialog::backdrop {
+    background: rgba(8, 36, 66, 0.55);
+}
+
+
+/* Pop-up header */
+
+.call-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-bottom: 24px;
+}
+
+.call-dialog-header h2 {
+    color: #0d2e52;
+    font-size: 22px;
+}
+
+.close-call-details {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+
+    background: #f3f6f9;
+    color: #0d2e52;
+    border: 0;
+    border-radius: 6px;
+
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.close-call-details:hover {
+    background: #e4e7ec;
+}
+
+
+/* Call information */
+
+.call-dialog p {
+    color: #475467;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.call-dialog p strong {
+    color: #101828;
+}
+
+
+/* Action buttons */
+
+.call-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.call-dialog-actions button {
+    padding: 12px 18px;
+
+    border: 0;
+    border-radius: 6px;
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* The buttons are not functional yet */
+.call-dialog-actions button:disabled {
+    background: #e4e7ec;
+    color: #667085;
+    cursor: not-allowed;
+}
+
+.call-dialog .call-dialog-reference {
+    color: #667085;
+    font-size: 13px;
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+/* Dashboard feedback message */
+
+.dashboard-message {
+    background: #e8f1fb;
+    color: #0d2e52;
+    border: 1px solid #c8d3df;
+    border-radius: 8px;
+
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    margin-top:24px;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Tablet and desktop */
+
+@media (min-width: 700px) {
+    .call-dialog {
+        padding: 32px;
+    }
+
+    .call-dialog-header h2 {
+        font-size: 26px;
+    }
+}

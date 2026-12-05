@@ -5,15 +5,44 @@ require_once(__DIR__ . "/bootstrap.php");
 use Pechverhelping\BreakdownCall;
 use Pechverhelping\Mechanic;
 
-// Get the open calls from the database
+// Create a BreakdownCall object.
 $breakdownCall = new BreakdownCall();
-$openCalls = $breakdownCall->getOpenCalls();
 
-// Temporary mechanic ID for local development
+// Temporary mechanic ID for local development.
 $mechanicId = 6;
+
+// Message shown after submitting the form.
+$message = '';
+
+// Check whether the accept button was clicked.
+if (isset($_POST['accept_call'])) {
+
+    // Check whether a call ID was sent.
+    if (!empty($_POST['call_id'])) {
+
+        $callId = $_POST['call_id'];
+
+        // Try to assign the call to the mechanic.
+        $accepted = $breakdownCall->acceptCall($callId, $mechanicId);
+
+        if ($accepted) {
+            $message = 'De oproep is aangenomen.';
+        } else {
+            $message = 'De oproep kon niet worden aangenomen. '
+                . 'Controleer of je al een actieve oproep hebt '
+                . 'of dat de oproep nog beschikbaar is.';
+        }
+
+    } else {
+        $message = 'Er is geen oproep geselecteerd.';
+    }
+}
+
+// Get the calls after processing the form.
+$openCalls = $breakdownCall->getOpenCalls();
 $activeCalls = $breakdownCall->getActiveCalls($mechanicId);
 
-// Get the selected mechanic
+// Get the selected mechanic.
 $mechanic = new Mechanic();
 $mechanicData = $mechanic->getById($mechanicId);
 
@@ -37,9 +66,6 @@ $dateFormatter = new IntlDateFormatter(
 
 $today = $dateFormatter->format(time());
 
-
-
-
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -50,7 +76,7 @@ $today = $dateFormatter->format(time());
 
     <title>Dashboard pechverhelper | Pechverhelping</title>
 
-    <link rel="stylesheet" href="css/style.css?v=4">
+    <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 
 <body class="mechanic-dashboard-page">
@@ -99,6 +125,12 @@ $today = $dateFormatter->format(time());
                         <h1>Welkom, pechverhelper</h1>
                     <?php endif; ?>
                     <p class="mechanic-page-date"><?php echo htmlspecialchars($today); ?></p>
+                    <?php if (!empty($message)): ?>
+                        <div class="dashboard-message" role="status">
+                            <?php echo htmlspecialchars($message); ?>
+                        </div>
+                    <?php endif; ?>
+
                 </header>
 
                 <section class="mechanic-section"
@@ -207,7 +239,94 @@ $today = $dateFormatter->format(time());
 
                             <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at']); ?></p>
 
-                            <span class="mechanic-coming-soon">Details bekijken volgt later</span>
+                            <button type="button" class="open-call-details">Bekijk details</button>
+                            <dialog class="call-dialog"
+                                aria-labelledby="call-title-<?php echo htmlspecialchars($call['id']); ?>">
+
+                                <div class="call-dialog-header">
+
+                                    <div>
+                                        <h2 id="call-title-<?php echo htmlspecialchars($call['id']); ?>">
+                                            <?php echo htmlspecialchars($call['first_name']); ?>
+                                            <?php echo htmlspecialchars($call['last_name']); ?>
+                                        </h2>
+
+                                        <p class="call-dialog-reference">
+                                            Oproep #<?php echo htmlspecialchars($call['id']); ?>
+                                        </p>
+                                    </div>
+
+                                    <button type="button"
+                                        class="close-call-details"
+                                        aria-label="Sluiten">
+                                        &times;
+                                    </button>
+
+                                </div>
+
+                                <h3>Oproep</h3>
+
+                                <p>
+                                    <strong>Locatie:</strong>
+                                    <?php echo htmlspecialchars($call['location']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Probleem:</strong>
+                                    <?php echo htmlspecialchars($call['problem_description']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Binnengekomen:</strong>
+                                    <?php echo htmlspecialchars($call['created_at']); ?>
+                                </p>
+
+
+                                <h3>Voertuig</h3>
+
+                                <p>
+                                    <strong>Nummerplaat:</strong>
+                                    <?php echo htmlspecialchars($call['license_plate']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Merk:</strong>
+                                    <?php echo htmlspecialchars($call['brand']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Model:</strong>
+                                    <?php echo htmlspecialchars($call['model']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Kleur:</strong>
+                                    <?php echo htmlspecialchars($call['color']); ?>
+                                </p>
+
+                                <div class="call-dialog-actions">
+
+                                    <form method="post" action="p-dashboard.php">
+
+                                        <input
+                                            type="hidden"
+                                            name="call_id"
+                                            value="<?php echo htmlspecialchars($call['id']); ?>">
+
+                                        <button type="submit" name="accept_call">
+                                            Oproep aannemen
+                                        </button>
+
+                                    </form>
+
+                                    <button type="button" disabled>
+                                        Oproep weigeren
+                                    </button>
+
+                                </div>
+
+                            </dialog>
+
                         </article>
 
                     <?php endforeach; ?>
@@ -221,6 +340,7 @@ $today = $dateFormatter->format(time());
 
     </div>
 
+    <script src="js/p-dashboard.js"></script>
 </body>
 
 </html>
