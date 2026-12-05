@@ -8,6 +8,32 @@ use Pechverhelping\BreakdownCall;
 $breakdownCall = new BreakdownCall();
 $openCalls = $breakdownCall->getOpenCalls();
 
+// Temporary mechanic ID for local development.
+$mechanicId = 6;
+$activeCalls = $breakdownCall->getActiveCalls($mechanicId);
+
+// Dutch labels for active call statuses.
+$statusLabels = [
+    'accepted' => 'Aangenomen',
+    'on_the_way' => 'Onderweg',
+    'on_site' => 'Ter plaatse'
+];
+
+// Set the timezone to Brussels.
+date_default_timezone_set('Europe/Brussels');
+
+// Format the current date in Dutch.
+$dateFormatter = new IntlDateFormatter(
+    'nl_BE',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::NONE,
+    'Europe/Brussels'
+);
+
+$today = $dateFormatter->format(time());
+
+
+
 
 ?>
 <!DOCTYPE html>
@@ -63,7 +89,7 @@ $openCalls = $breakdownCall->getOpenCalls();
 
                     <!-- Temporary example content -->
                     <h1>Welkom, Alex</h1>
-                    <p class="mechanic-page-date">Zaterdag 5 december</p>
+                    <p class="mechanic-page-date"><?php echo htmlspecialchars($today); ?></p>
                 </header>
 
                 <section class="mechanic-section"
@@ -71,30 +97,57 @@ $openCalls = $breakdownCall->getOpenCalls();
 
                     <div class="mechanic-section-heading">
                         <div>
-                            <h2 id="active-calls-title">Mijn actieve oproepen</h2>
+                            <h2 id="active-calls-title">Mijn actieve oproep</h2>
                             <p>Deze oproepen zijn aan jou toegewezen.</p>
                         </div>
 
-                        <span class="mechanic-count">1 oproep</span>
+                        <span class="mechanic-count"><span class="mechanic-count"><?php echo count($activeCalls); ?> oproep(en)</span></span>
                     </div>
 
                     <div class="mechanic-calls">
 
-                        <article class="mechanic-call">
-                            <span class="mechanic-status mechanic-status-active">
-                                In behandeling
-                            </span>
+                        <?php if (empty($activeCalls)): ?>
 
-                            <h3>Oproep #98</h3>
+                            <p>Je hebt momenteel geen actieve oproep.</p>
 
-                            <p><strong>Locatie:</strong> Gent</p>
-                            <p><strong>Probleem:</strong> Motor valt stil</p>
-                            <p><strong>Binnengekomen:</strong> 09:45</p>
+                        <?php else: ?>
 
-                            <span class="mechanic-coming-soon">
-                                Details bekijken volgt later
-                            </span>
-                        </article>
+                            <?php foreach ($activeCalls as $call): ?>
+
+                                <article class="mechanic-call">
+
+                                    <span class="mechanic-status mechanic-status-active">
+                                        <?php echo htmlspecialchars($statusLabels[$call['status']]); ?>
+                                    </span>
+
+                                    <h3>
+                                        Oproep #<?php echo htmlspecialchars($call['id']); ?>
+                                    </h3>
+
+                                    <p>
+                                        <strong>Locatie:</strong>
+                                        <?php echo htmlspecialchars($call['location']); ?>
+                                    </p>
+
+                                    <p>
+                                        <strong>Probleem:</strong>
+                                        <?php echo htmlspecialchars($call['problem_description']); ?>
+                                    </p>
+
+                                    <p>
+                                        <strong>Binnengekomen:</strong>
+                                        <?php echo htmlspecialchars($call['created_at']); ?>
+                                    </p>
+
+                                    <span class="mechanic-coming-soon">
+                                        Details bekijken volgt later
+                                    </span>
+
+                                </article>
+
+                            <?php endforeach; ?>
+
+                        <?php endif; ?>
 
                     </div>
                 </section>
@@ -139,11 +192,11 @@ $openCalls = $breakdownCall->getOpenCalls();
 
                             <h3>Oproep #<?php echo htmlspecialchars($call['id'], ENT_QUOTES, 'UTF-8'); ?></h3>
 
-                            <p><strong>Locatie:</strong><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p><strong>Locatie:</strong><?php echo htmlspecialchars($call['location']); ?></p>
 
-                            <p><strong>Probleem:</strong><?php echo htmlspecialchars($call['problem_description'], ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p><strong>Probleem:</strong><?php echo htmlspecialchars($call['problem_description']); ?></p>
 
-                            <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at'], ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at']); ?></p>
 
                             <span class="mechanic-coming-soon">Details bekijken volgt later</span>
                         </article>
