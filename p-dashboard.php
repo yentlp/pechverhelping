@@ -2,6 +2,13 @@
 
 require_once(__DIR__ . "/bootstrap.php");
 
+use Pechverhelping\BreakdownCall;
+
+// Get the open calls from the database
+$breakdownCall = new BreakdownCall();
+$openCalls = $breakdownCall->getOpenCalls();
+
+
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -60,7 +67,7 @@ require_once(__DIR__ . "/bootstrap.php");
                 </header>
 
                 <section class="mechanic-section"
-                         aria-labelledby="active-calls-title">
+                    aria-labelledby="active-calls-title">
 
                     <div class="mechanic-section-heading">
                         <div>
@@ -93,7 +100,7 @@ require_once(__DIR__ . "/bootstrap.php");
                 </section>
 
                 <section class="mechanic-history"
-                         aria-labelledby="history-title">
+                    aria-labelledby="history-title">
 
                     <div>
                         <h2 id="history-title">Geschiedenis</h2>
@@ -110,7 +117,7 @@ require_once(__DIR__ . "/bootstrap.php");
         </main>
 
         <aside class="mechanic-open-panel"
-               aria-labelledby="open-calls-title">
+            aria-labelledby="open-calls-title">
 
             <div class="mechanic-open-panel-heading">
                 <h2 id="open-calls-title">Open oproepen</h2>
@@ -118,38 +125,33 @@ require_once(__DIR__ . "/bootstrap.php");
             </div>
 
             <div class="mechanic-open-list">
+                <?php if (empty($openCalls)): ?>
 
-                <article class="mechanic-open-card">
-                    <span class="mechanic-status mechanic-status-open">
-                        Open
-                    </span>
+                    <p>Er zijn momenteel geen open oproepen.</p>
 
-                    <h3>Oproep #101</h3>
+                <?php else: ?>
 
-                    <p><strong>Locatie:</strong> Leuven</p>
-                    <p><strong>Probleem:</strong> Wagen start niet</p>
-                    <p><strong>Binnengekomen:</strong> 10:30</p>
+                    <?php foreach ($openCalls as $call): ?>
 
-                    <span class="mechanic-coming-soon">
-                        Details bekijken volgt later
-                    </span>
-                </article>
+                        <article class="mechanic-open-card">
 
-                <article class="mechanic-open-card">
-                    <span class="mechanic-status mechanic-status-open">
-                        Open
-                    </span>
+                            <span class="mechanic-status mechanic-status-open">Open</span>
 
-                    <h3>Oproep #102</h3>
+                            <h3>Oproep #<?php echo htmlspecialchars($call['id'], ENT_QUOTES, 'UTF-8'); ?></h3>
 
-                    <p><strong>Locatie:</strong> Mechelen</p>
-                    <p><strong>Probleem:</strong> Platte band</p>
-                    <p><strong>Binnengekomen:</strong> 11:15</p>
+                            <p><strong>Locatie:</strong><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?></p>
 
-                    <span class="mechanic-coming-soon">
-                        Details bekijken volgt later
-                    </span>
-                </article>
+                            <p><strong>Probleem:</strong><?php echo htmlspecialchars($call['problem_description'], ENT_QUOTES, 'UTF-8'); ?></p>
+
+                            <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at'], ENT_QUOTES, 'UTF-8'); ?></p>
+
+                            <span class="mechanic-coming-soon">Details bekijken volgt later</span>
+                        </article>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
 
             </div>
 
@@ -158,4 +160,5 @@ require_once(__DIR__ . "/bootstrap.php");
     </div>
 
 </body>
+
 </html>
