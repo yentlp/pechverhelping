@@ -1400,6 +1400,22 @@ a {
     margin-bottom: 0;
 }
 
+/* Dashboard feedback message */
+
+.dashboard-message {
+    background: #e8f1fb;
+    color: #0d2e52;
+    border: 1px solid #c8d3df;
+    border-radius: 8px;
+
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    margin-top:24px;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 /* Tablet and desktop */
 
 @media (min-width: 700px) {

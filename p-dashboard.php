@@ -5,15 +5,44 @@ require_once(__DIR__ . "/bootstrap.php");
 use Pechverhelping\BreakdownCall;
 use Pechverhelping\Mechanic;
 
-// Get the open calls from the database
+// Create a BreakdownCall object.
 $breakdownCall = new BreakdownCall();
-$openCalls = $breakdownCall->getOpenCalls();
 
-// Temporary mechanic ID for local development
+// Temporary mechanic ID for local development.
 $mechanicId = 6;
+
+// Message shown after submitting the form.
+$message = '';
+
+// Check whether the accept button was clicked.
+if (isset($_POST['accept_call'])) {
+
+    // Check whether a call ID was sent.
+    if (!empty($_POST['call_id'])) {
+
+        $callId = $_POST['call_id'];
+
+        // Try to assign the call to the mechanic.
+        $accepted = $breakdownCall->acceptCall($callId, $mechanicId);
+
+        if ($accepted) {
+            $message = 'De oproep is aangenomen.';
+        } else {
+            $message = 'De oproep kon niet worden aangenomen. '
+                . 'Controleer of je al een actieve oproep hebt '
+                . 'of dat de oproep nog beschikbaar is.';
+        }
+
+    } else {
+        $message = 'Er is geen oproep geselecteerd.';
+    }
+}
+
+// Get the calls after processing the form.
+$openCalls = $breakdownCall->getOpenCalls();
 $activeCalls = $breakdownCall->getActiveCalls($mechanicId);
 
-// Get the selected mechanic
+// Get the selected mechanic.
 $mechanic = new Mechanic();
 $mechanicData = $mechanic->getById($mechanicId);
 
@@ -37,9 +66,6 @@ $dateFormatter = new IntlDateFormatter(
 
 $today = $dateFormatter->format(time());
 
-
-
-
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -50,7 +76,7 @@ $today = $dateFormatter->format(time());
 
     <title>Dashboard pechverhelper | Pechverhelping</title>
 
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 
 <body class="mechanic-dashboard-page">
@@ -99,6 +125,12 @@ $today = $dateFormatter->format(time());
                         <h1>Welkom, pechverhelper</h1>
                     <?php endif; ?>
                     <p class="mechanic-page-date"><?php echo htmlspecialchars($today); ?></p>
+                    <?php if (!empty($message)): ?>
+                        <div class="dashboard-message" role="status">
+                            <?php echo htmlspecialchars($message); ?>
+                        </div>
+                    <?php endif; ?>
+
                 </header>
 
                 <section class="mechanic-section"
@@ -274,9 +306,18 @@ $today = $dateFormatter->format(time());
 
                                 <div class="call-dialog-actions">
 
-                                    <button type="button" disabled>
-                                        Oproep aannemen
-                                    </button>
+                                    <form method="post" action="p-dashboard.php">
+
+                                        <input
+                                            type="hidden"
+                                            name="call_id"
+                                            value="<?php echo htmlspecialchars($call['id']); ?>">
+
+                                        <button type="submit" name="accept_call">
+                                            Oproep aannemen
+                                        </button>
+
+                                    </form>
 
                                     <button type="button" disabled>
                                         Oproep weigeren
