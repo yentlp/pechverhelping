@@ -50,7 +50,7 @@ $today = $dateFormatter->format(time());
 
     <title>Dashboard pechverhelper | Pechverhelping</title>
 
-    <link rel="stylesheet" href="css/style.css?v=4">
+    <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 
 <body class="mechanic-dashboard-page">
@@ -207,7 +207,46 @@ $today = $dateFormatter->format(time());
 
                             <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at']); ?></p>
 
-                            <span class="mechanic-coming-soon">Details bekijken volgt later</span>
+                            <button type="button" class="open-call-details">Bekijk details</button>
+                            <dialog class="call-dialog" aria-labelledby="call-title-<?php echo $call['id']; ?>">
+
+                                <div class="call-dialog-header">
+                                    <h2 id="call-title-<?php echo $call['id']; ?>">
+                                        Oproep #<?php echo htmlspecialchars($call['id']); ?>
+                                    </h2>
+
+                                    <button type="button" class="close-call-details" aria-label="Sluiten">
+                                        &times;
+                                    </button>
+                                </div>
+
+                                <p>
+                                    <strong>Locatie:</strong>
+                                    <?php echo htmlspecialchars($call['location']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Probleem:</strong>
+                                    <?php echo htmlspecialchars($call['problem_description']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Binnengekomen:</strong>
+                                    <?php echo htmlspecialchars($call['created_at']); ?>
+                                </p>
+
+                                <div class="call-dialog-actions">
+                                    <button type="button" disabled>
+                                        Oproep aannemen
+                                    </button>
+
+                                    <button type="button" disabled>
+                                        Oproep weigeren
+                                    </button>
+                                </div>
+
+                            </dialog>
+
                         </article>
 
                     <?php endforeach; ?>
@@ -221,6 +260,7 @@ $today = $dateFormatter->format(time());
 
     </div>
 
+    <script src="js/p-dashboard.js"></script>
 </body>
 
 </html>
