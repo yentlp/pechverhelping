@@ -1,5 +1,7 @@
 <?php
 
+session_start();
+
 require_once __DIR__ . '/classes/Pechverhelping/Database/Database.php';
 require_once __DIR__ . '/classes/Pechverhelping/User.php';
 
@@ -51,7 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$loggedIn = isset($_SESSION['user_id']);
+$fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SESSION['last_name'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -72,7 +76,14 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
                     <span>VLAANDEREN • 24/7</span>
                 </span>
             </a>
-            <a href="index.php" class="register-back-link">Terug naar home</a>
+            <?php if ($loggedIn): ?>
+                <div class="nav-actions">
+                    <span class="nav-user"><?= $escape($fullName) ?></span>
+                    <a href="logout.php" class="btn btn-small btn-outline">Uitloggen</a>
+                </div>
+            <?php else: ?>
+                <a href="index.php" class="register-back-link">Terug naar home</a>
+            <?php endif; ?>
         </div>
     </header>
 

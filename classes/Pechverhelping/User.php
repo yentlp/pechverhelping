@@ -131,6 +131,34 @@ class User
             throw $exception;
         }
     }
+
+    public function authenticate(string $email, string $password): ?array
+    {
+        $statement = $this->database->prepare(
+            'SELECT id, name, password_hash
+             FROM users
+             WHERE email = :email
+             LIMIT 1'
+        );
+        $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
+        $statement->execute();
+        $user = $statement->fetch();
+
+        if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
+            return null;
+        }
+
+        $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
+        $firstName = $nameParts[0] ?? '';
+        array_shift($nameParts);
+        $lastName = implode(' ', $nameParts);
+
+        return [
+            'id' => (int) $user['id'],
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+        ];
+    }
 }
 
 class UserAlreadyExistsException extends \RuntimeException
