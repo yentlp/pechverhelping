@@ -110,4 +110,42 @@ class BreakdownCall
         // No row was updated, so the call was not accepted.
         return false;
     }
+
+    public function getHistory($mechanicId)
+    {
+        // Connect to the database.
+        $db = new Database();
+        $conn = $db->connect();
+
+        // Get closed calls assigned to this mechanic.
+        $sql = "SELECT
+                breakdown_calls.id,
+                breakdown_calls.location,
+                breakdown_calls.problem_description,
+                breakdown_calls.closed_at,
+                breakdown_calls.resolution_notes,
+                users.first_name,
+                users.last_name,
+                vehicles.license_plate,
+                vehicles.brand,
+                vehicles.model
+            FROM breakdown_calls
+            INNER JOIN memberships
+                ON breakdown_calls.membership_id = memberships.id
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            INNER JOIN users
+                ON vehicles.user_id = users.id
+            WHERE breakdown_calls.mechanic_id = :mechanic_id
+            AND breakdown_calls.status = :status
+            ORDER BY breakdown_calls.closed_at DESC, breakdown_calls.id DESC";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':mechanic_id', $mechanicId);
+        $stmt->bindValue(':status', 'closed');
+        $stmt->execute();
+
+        // Return all closed calls for this mechanic.
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
