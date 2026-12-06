@@ -1,3 +1,58 @@
+<?php
+
+require_once __DIR__ . '/classes/Pechverhelping/Database/Database.php';
+require_once __DIR__ . '/classes/Pechverhelping/User.php';
+
+use Pechverhelping\Database\Database;
+use Pechverhelping\User;
+use Pechverhelping\UserAlreadyExistsException;
+
+$errors = [];
+$successMessage = '';
+$formData = [
+    'first_name' => '',
+    'last_name' => '',
+    'email' => '',
+    'phone' => '',
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $formData = [
+        'first_name' => trim((string) ($_POST['first_name'] ?? '')),
+        'last_name' => trim((string) ($_POST['last_name'] ?? '')),
+        'email' => trim((string) ($_POST['email'] ?? '')),
+        'phone' => trim((string) ($_POST['phone'] ?? '')),
+    ];
+
+    $registrationData = array_merge($formData, [
+        'password' => (string) ($_POST['password'] ?? ''),
+        'password_confirm' => (string) ($_POST['password_confirm'] ?? ''),
+    ]);
+
+    try {
+        $database = (new Database())->connect();
+        $user = new User($database);
+        $errors = $user->validate($registrationData);
+
+        if ($errors === []) {
+            $user->register($registrationData);
+            $successMessage = 'Je account is succesvol aangemaakt.';
+            $formData = [
+                'first_name' => '',
+                'last_name' => '',
+                'email' => '',
+                'phone' => '',
+            ];
+        }
+    } catch (UserAlreadyExistsException $exception) {
+        $errors[] = 'Er bestaat al een account met dit e-mailadres.';
+    } catch (\Throwable $exception) {
+        $errors[] = 'De registratie kon niet worden opgeslagen. Probeer het later opnieuw.';
+    }
+}
+
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -41,29 +96,39 @@
                 <h2 id="form-title">Account aanmaken</h2>
                 <p class="register-required-note">Velden met <span aria-hidden="true">*</span> zijn verplicht.</p>
 
-                <div class="register-message register-message-error" id="register-error" role="alert" hidden></div>
-                <div class="register-message register-message-success" id="register-success" role="status" hidden></div>
+                <?php if ($errors !== []): ?>
+                    <div class="register-message register-message-error" id="register-error" role="alert">
+                        <?php foreach ($errors as $error): ?>
+                            <div><?= $escape($error) ?></div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                <?php if ($successMessage !== ''): ?>
+                    <div class="register-message register-message-success" id="register-success" role="status">
+                        <?= $escape($successMessage) ?>
+                    </div>
+                <?php endif; ?>
 
-                <form id="register-form">
+                <form id="register-form" method="post" action="register.php">
                     <div class="register-field-row">
                         <div class="register-field">
                             <label for="first-name">Voornaam <span aria-hidden="true">*</span></label>
-                            <input type="text" id="first-name" name="first_name" autocomplete="given-name" required>
+                            <input type="text" id="first-name" name="first_name" autocomplete="given-name" maxlength="75" value="<?= $escape($formData['first_name']) ?>" required>
                         </div>
                         <div class="register-field">
                             <label for="last-name">Achternaam <span aria-hidden="true">*</span></label>
-                            <input type="text" id="last-name" name="last_name" autocomplete="family-name" required>
+                            <input type="text" id="last-name" name="last_name" autocomplete="family-name" maxlength="75" value="<?= $escape($formData['last_name']) ?>" required>
                         </div>
                     </div>
 
                     <div class="register-field">
                         <label for="email">E-mailadres <span aria-hidden="true">*</span></label>
-                        <input type="email" id="email" name="email" autocomplete="email" required>
+                        <input type="email" id="email" name="email" autocomplete="email" maxlength="255" value="<?= $escape($formData['email']) ?>" required>
                     </div>
 
                     <div class="register-field">
                         <label for="phone">Telefoonnummer <span aria-hidden="true">*</span></label>
-                        <input type="tel" id="phone" name="phone" autocomplete="tel" required>
+                        <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30" value="<?= $escape($formData['phone']) ?>" required>
                     </div>
 
                     <div class="register-field">
@@ -80,34 +145,10 @@
                     <button class="btn btn-orange register-submit" type="submit">Account aanmaken</button>
                 </form>
 
-                <p class="register-demo-note">Dit is een voorbeeldformulier. Je gegevens worden niet bewaard.</p>
+                <p class="register-demo-note">Je gegevens worden veilig opgeslagen.</p>
             </section>
         </div>
     </main>
 
-    <script>
-        const registerForm = document.getElementById('register-form');
-        const passwordInput = document.getElementById('password');
-        const passwordConfirmInput = document.getElementById('password-confirm');
-        const errorMessage = document.getElementById('register-error');
-        const successMessage = document.getElementById('register-success');
-
-        registerForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            errorMessage.hidden = true;
-            successMessage.hidden = true;
-
-            if (passwordInput.value !== passwordConfirmInput.value) {
-                errorMessage.textContent = 'De wachtwoorden komen niet overeen.';
-                errorMessage.hidden = false;
-                passwordConfirmInput.focus();
-                return;
-            }
-
-            successMessage.textContent = 'Bedankt! Je registratie is succesvol (voorbeeldmelding).';
-            successMessage.hidden = false;
-            registerForm.reset();
-        });
-    </script>
 </body>
 </html>
