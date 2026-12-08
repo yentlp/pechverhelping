@@ -2,6 +2,6 @@
 
 | Voornaam | GitHub-gebruikersnaam |
 | --- | --- |
-| Hannah-Marie | [hermanshannahmarie](https://github.com/hermanshannahmarie) |
-| Yentl | [yentlp](https://github.com/yentlp) |
-| Soraya | [SorayaEC](https://github.com/SorayaEC) |
+| Hannah-Marie Hermans | [hermanshannahmarie](https://github.com/hermanshannahmarie) |
+| Yentl Potvliege| [yentlp](https://github.com/yentlp) |
+| Soraya Ech Chentouf | [SorayaEC](https://github.com/SorayaEC) |
