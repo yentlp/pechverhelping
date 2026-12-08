@@ -2,27 +2,72 @@
 
 namespace Pechverhelping\Database;
 
-// Gebruik de ingebouwde PDO-class van PHP.
-use PDO; 
+use PDO;
+use RuntimeException;
 
 class Database
 {
     public function connect()
     {
-        // Haal de persoonlijke database-instellingen op.
-        $config = require __DIR__ . '/../../../config/database.php';
+        // Controleer of de applicatie op Railway draait.
+        if (getenv('RAILWAY_ENVIRONMENT') !== false) {
 
-        // Vertel PDO waar de database te vinden is.
-        $dsn = 'mysql:host=' . $config['host']
-            . ';port=' . $config['port']
-            . ';dbname=' . $config['database']
+            // Gebruik de databasegegevens van Railway.
+            $requiredVariables = [
+                'MYSQLHOST',
+                'MYSQLPORT',
+                'MYSQLDATABASE',
+                'MYSQLUSER',
+                'MYSQLPASSWORD'
+            ];
+
+            $config = [];
+
+            foreach ($requiredVariables as $variable) {
+                $value = getenv($variable);
+
+                if ($value === false || $value === '') {
+                    throw new RuntimeException(
+                        'Ontbrekende databaseconfiguratie: ' . $variable
+                    );
+                }
+
+                $config[$variable] = $value;
+            }
+
+            $host = $config['MYSQLHOST'];
+            $port = $config['MYSQLPORT'];
+            $database = $config['MYSQLDATABASE'];
+            $username = $config['MYSQLUSER'];
+            $password = $config['MYSQLPASSWORD'];
+
+        } else {
+
+            // Gebruik lokaal de bestaande XAMPP-configuratie.
+            $config = require __DIR__ . '/../../../config/database.php';
+
+            $host = $config['host'];
+            $port = $config['port'];
+            $database = $config['database'];
+            $username = $config['username'];
+            $password = $config['password'];
+        }
+
+        // Maak de PDO-verbinding.
+        $dsn = 'mysql:host=' . $host
+            . ';port=' . $port
+            . ';dbname=' . $database
             . ';charset=utf8mb4';
 
-        // Maak de verbinding en geef die terug.
         return new PDO(
             $dsn,
-            $config['username'],
-            $config['password']
+            $username,
+            $password,
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+            ]
         );
     }
 }
+
