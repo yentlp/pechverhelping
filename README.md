@@ -1,6 +1,6 @@
-## Teamleden
+## Team
 
-| Voornaam | GitHub-gebruikersnaam |
+| Voornaam | GitHub |
 | --- | --- |
 | Hannah-Marie Hermans | [hermanshannahmarie](https://github.com/hermanshannahmarie) |
 | Yentl Potvliege| [yentlp](https://github.com/yentlp) |
