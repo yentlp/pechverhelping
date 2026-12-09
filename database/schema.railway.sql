@@ -7,7 +7,7 @@ CREATE TABLE `resolution_options` (
   `name` varchar(100) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.roles definition
@@ -17,7 +17,10 @@ CREATE TABLE `roles` (
   `name` varchar(50) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `roles` (`name`) VALUES ('klant'), ('monteur'), ('beheerder')
+ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
 
 
 -- roadside_assistance.users definition
@@ -30,7 +33,7 @@ CREATE TABLE `users` (
   `phone` varchar(30) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.user_roles definition
@@ -42,7 +45,7 @@ CREATE TABLE `user_roles` (
   KEY `fk_user_roles_role` (`role_id`),
   CONSTRAINT `fk_user_roles_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`),
   CONSTRAINT `fk_user_roles_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.vehicles definition
@@ -58,7 +61,7 @@ CREATE TABLE `vehicles` (
   UNIQUE KEY `license_plate` (`license_plate`),
   KEY `fk_vehicles_user` (`user_id`),
   CONSTRAINT `fk_vehicles_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.memberships definition
@@ -76,7 +79,7 @@ CREATE TABLE `memberships` (
   CONSTRAINT `chk_memberships_base_price` CHECK ((`base_price_incl_vat` >= 0)),
   CONSTRAINT `chk_memberships_dates` CHECK ((`end_date` > `start_date`)),
   CONSTRAINT `chk_memberships_discount` CHECK (((`discount_percentage` >= 0) and (`discount_percentage` <= 100)))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.breakdown_calls definition
@@ -101,7 +104,7 @@ CREATE TABLE `breakdown_calls` (
   CONSTRAINT `fk_breakdown_calls_membership` FOREIGN KEY (`membership_id`) REFERENCES `memberships` (`id`),
   CONSTRAINT `fk_breakdown_calls_resolution` FOREIGN KEY (`resolution_option_id`) REFERENCES `resolution_options` (`id`),
   CONSTRAINT `chk_breakdown_calls_status` CHECK ((`status` in (_utf8mb4'open',_utf8mb4'accepted',_utf8mb4'on_the_way',_utf8mb4'on_site',_utf8mb4'closed')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.company_costs definition
@@ -117,7 +120,7 @@ CREATE TABLE `company_costs` (
   CONSTRAINT `fk_company_costs_breakdown_call` FOREIGN KEY (`breakdown_call_id`) REFERENCES `breakdown_calls` (`id`),
   CONSTRAINT `chk_company_costs_amount` CHECK ((`amount_incl_vat` >= 0)),
   CONSTRAINT `chk_company_costs_vat` CHECK (((`vat_percentage` >= 0) and (`vat_percentage` <= 100)))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- roadside_assistance.payments definition
@@ -140,4 +143,4 @@ CREATE TABLE `payments` (
   CONSTRAINT `chk_payments_paid_at` CHECK ((((`status` = _utf8mb4'pending') and (`paid_at` is null)) or ((`status` = _utf8mb4'paid') and (`paid_at` is not null)))),
   CONSTRAINT `chk_payments_status` CHECK ((`status` in (_utf8mb4'pending',_utf8mb4'paid'))),
   CONSTRAINT `chk_payments_vat` CHECK (((`vat_percentage` >= 0) and (`vat_percentage` <= 100)))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

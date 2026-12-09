@@ -96,6 +96,15 @@ a {
     gap: 8px;
 }
 
+.nav-user {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    color: #0d2e52;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 
 /* =========================
    BUTTONS
@@ -710,6 +719,148 @@ a {
 
 
 /* =========================
+   INLOGGEN
+========================= */
+
+.login-page {
+    min-height: 100vh;
+    background: #f3f6f9;
+}
+
+.login-page .header {
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.login-back-link {
+    color: #475467;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-back-link:hover {
+    color: #ff6b00;
+}
+
+.login-main {
+    padding: 28px 0;
+}
+
+.login-layout {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+    max-width: 960px;
+}
+
+.login-intro {
+    color: #475467;
+}
+
+.login-intro .eyebrow {
+    margin-bottom: 14px;
+}
+
+.login-intro h1 {
+    color: #0d2e52;
+    font-size: 28px;
+    line-height: 1.15;
+    margin-bottom: 14px;
+}
+
+.login-intro > p:not(.eyebrow) {
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 440px;
+}
+
+.login-card {
+    background: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(16, 24, 40, 0.08);
+    padding: 20px;
+}
+
+.login-card h2 {
+    color: #101828;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.login-required-note {
+    color: #667085;
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.login-required-note span,
+.login-field label span {
+    color: #d92d20;
+}
+
+.login-field {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.login-field label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-field input {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    color: #101828;
+    font: inherit;
+    padding: 10px 12px;
+}
+
+.login-field input:focus {
+    border-color: #ff6b00;
+    outline: 3px solid rgba(255, 107, 0, 0.15);
+}
+
+.login-submit {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    min-height: 46px;
+    width: 100%;
+}
+
+.login-register-link {
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 16px;
+    text-align: center;
+}
+
+.login-register-link a {
+    color: #ff6b00;
+    font-weight: 700;
+}
+
+.login-message {
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    padding: 11px 12px;
+}
+
+.login-message-error {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+
+/* =========================
    TABLET
 ========================= */
 
@@ -760,6 +911,14 @@ a {
     .nav-actions .btn {
         font-size: 9px;
         padding: 8px 10px;
+    }
+
+    .nav-user {
+        max-width: 105px;
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
 
@@ -873,6 +1032,23 @@ a {
     }
 
     .register-card {
+        padding: 32px;
+    }
+
+    .login-main {
+        padding: 64px 0;
+    }
+
+    .login-layout {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 56px;
+    }
+
+    .login-intro h1 {
+        font-size: 40px;
+    }
+
+    .login-card {
         padding: 32px;
     }
 
