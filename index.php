@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/bootstrap.php';
 
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $loggedIn = isset($_SESSION['user_id']);

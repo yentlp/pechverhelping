@@ -1,0 +1,332 @@
+<?php
+
+require_once(__DIR__ . "/bootstrap.php");
+
+use Pechverhelping\BreakdownCall;
+use Pechverhelping\Mechanic;
+
+// Create a BreakdownCall object.
+$breakdownCall = new BreakdownCall();
+
+// Temporary mechanic ID for local development.
+$mechanicId = 6;
+
+// Message shown after submitting the form.
+$message = '';
+
+// Check whether the accept button was clicked.
+if (isset($_POST['accept_call'])) {
+
+    // Check whether a call ID was sent.
+    if (!empty($_POST['call_id'])) {
+
+        $callId = $_POST['call_id'];
+
+        // Try to assign the call to the mechanic.
+        $accepted = $breakdownCall->acceptCall($callId, $mechanicId);
+
+        if ($accepted) {
+            $message = 'De oproep is aangenomen.';
+        } else {
+            $message = 'De oproep kon niet worden aangenomen. '
+                . 'Controleer of je al een actieve oproep hebt '
+                . 'of dat de oproep nog beschikbaar is.';
+        }
+
+    } else {
+        $message = 'Er is geen oproep geselecteerd.';
+    }
+}
+
+// Get the calls after processing the form.
+$openCalls = $breakdownCall->getOpenCalls();
+$activeCalls = $breakdownCall->getActiveCalls($mechanicId);
+
+// Get the selected mechanic.
+$mechanic = new Mechanic();
+$mechanicData = $mechanic->getById($mechanicId);
+
+// Dutch labels for active call statuses.
+$statusLabels = [
+    'accepted' => 'Aangenomen',
+    'on_the_way' => 'Onderweg',
+    'on_site' => 'Ter plaatse'
+];
+
+// Set the timezone to Brussels.
+date_default_timezone_set('Europe/Brussels');
+
+// Format the current date in Dutch.
+$dateFormatter = new IntlDateFormatter(
+    'nl_BE',
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::NONE,
+    'Europe/Brussels'
+);
+
+$today = $dateFormatter->format(time());
+
+?>
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard pechverhelper | Pechverhelping</title>
+
+    <link rel="stylesheet" href="css/style.css?v=6">
+</head>
+
+<body class="mechanic-dashboard-page">
+
+    <header class="mechanic-topbar">
+
+        <a href="index.php" class="mechanic-topbar-logo">
+            <span class="mechanic-topbar-logo-icon" aria-hidden="true">↔</span>
+
+            <span>
+                <strong>Pechverhelping</strong>
+                <small>VLAANDEREN • 24/7</small>
+            </span>
+        </a>
+
+        <nav aria-label="Navigatie pechverhelper">
+            <ul class="mechanic-topbar-nav">
+                <li>
+                    <a href="p-dashboard.php" class="is-active" aria-current="page">
+                        Dashboard
+                    </a>
+                </li>
+                <li><span>Mijn oproepen</span></li>
+                <li><a href="p-geschiedenis.php">Geschiedenis</a></li>
+            </ul>
+        </nav>
+
+        <span class="mechanic-topbar-role">Pechverhelper</span>
+
+    </header>
+
+    <div class="mechanic-layout">
+
+        <main class="mechanic-content">
+
+            <div class="mechanic-content-inner">
+
+                <header class="mechanic-page-header">
+                    <p class="mechanic-page-label">DASHBOARD</p>
+
+                    <!-- Temporary example content -->
+                    <?php if ($mechanicData): ?>
+                        <h1>Welkom, <?php echo htmlspecialchars($mechanicData['first_name']); ?></h1>
+                    <?php else: ?>
+                        <h1>Welkom, pechverhelper</h1>
+                    <?php endif; ?>
+                    <p class="mechanic-page-date"><?php echo htmlspecialchars($today); ?></p>
+                    <?php if (!empty($message)): ?>
+                        <div class="dashboard-message" role="status">
+                            <?php echo htmlspecialchars($message); ?>
+                        </div>
+                    <?php endif; ?>
+
+                </header>
+
+                <section class="mechanic-section"
+                    aria-labelledby="active-calls-title">
+
+                    <div class="mechanic-section-heading">
+                        <div>
+                            <h2 id="active-calls-title">Mijn actieve oproep</h2>
+                            <p>Deze oproepen zijn aan jou toegewezen.</p>
+                        </div>
+                    </div>
+
+                    <div class="mechanic-calls">
+
+                        <?php if (empty($activeCalls)): ?>
+
+                            <p>Je hebt momenteel geen actieve oproep.</p>
+
+                        <?php else: ?>
+
+                            <?php foreach ($activeCalls as $call): ?>
+
+                                <article class="mechanic-call">
+
+                                    <span class="mechanic-status mechanic-status-active">
+                                        <?php echo htmlspecialchars($statusLabels[$call['status']]); ?>
+                                    </span>
+
+                                    <h3>
+                                        Oproep #<?php echo htmlspecialchars($call['id']); ?>
+                                    </h3>
+
+                                    <p>
+                                        <strong>Locatie:</strong>
+                                        <?php echo htmlspecialchars($call['location']); ?>
+                                    </p>
+
+                                    <p>
+                                        <strong>Probleem:</strong>
+                                        <?php echo htmlspecialchars($call['problem_description']); ?>
+                                    </p>
+
+                                    <p>
+                                        <strong>Binnengekomen:</strong>
+                                        <?php echo htmlspecialchars($call['created_at']); ?>
+                                    </p>
+
+                                    <span class="mechanic-coming-soon">
+                                        Details bekijken volgt later
+                                    </span>
+
+                                </article>
+
+                            <?php endforeach; ?>
+
+                        <?php endif; ?>
+
+                    </div>
+                </section>
+
+                
+
+            </div>
+
+        </main>
+
+        <aside class="mechanic-open-panel"
+            aria-labelledby="open-calls-title">
+
+            <div class="mechanic-open-panel-heading">
+                <h2 id="open-calls-title">Open oproepen</h2>
+                <p>De oudste oproep staat bovenaan.</p>
+            </div>
+
+            <div class="mechanic-open-list">
+                <?php if (empty($openCalls)): ?>
+
+                    <p>Er zijn momenteel geen open oproepen.</p>
+
+                <?php else: ?>
+
+                    <?php foreach ($openCalls as $call): ?>
+
+                        <article class="mechanic-open-card">
+
+                            <span class="mechanic-status mechanic-status-open">Open</span>
+
+                            <h3>Oproep #<?php echo htmlspecialchars($call['id'], ENT_QUOTES, 'UTF-8'); ?></h3>
+
+                            <p><strong>Locatie:</strong><?php echo htmlspecialchars($call['location']); ?></p>
+
+                            <p><strong>Probleem:</strong><?php echo htmlspecialchars($call['problem_description']); ?></p>
+
+                            <p><strong>Binnengekomen:</strong><?php echo htmlspecialchars($call['created_at']); ?></p>
+
+                            <button type="button" class="open-call-details">Bekijk details</button>
+                            <dialog class="call-dialog"
+                                aria-labelledby="call-title-<?php echo htmlspecialchars($call['id']); ?>">
+
+                                <div class="call-dialog-header">
+
+                                    <div>
+                                        <h2 id="call-title-<?php echo htmlspecialchars($call['id']); ?>">
+                                            <?php echo htmlspecialchars($call['first_name']); ?>
+                                            <?php echo htmlspecialchars($call['last_name']); ?>
+                                        </h2>
+
+                                        <p class="call-dialog-reference">
+                                            Oproep #<?php echo htmlspecialchars($call['id']); ?>
+                                        </p>
+                                    </div>
+
+                                    <button type="button"
+                                        class="close-call-details"
+                                        aria-label="Sluiten">
+                                        &times;
+                                    </button>
+
+                                </div>
+
+                                <h3>Oproep</h3>
+
+                                <p>
+                                    <strong>Locatie:</strong>
+                                    <?php echo htmlspecialchars($call['location']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Probleem:</strong>
+                                    <?php echo htmlspecialchars($call['problem_description']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Binnengekomen:</strong>
+                                    <?php echo htmlspecialchars($call['created_at']); ?>
+                                </p>
+
+
+                                <h3>Voertuig</h3>
+
+                                <p>
+                                    <strong>Nummerplaat:</strong>
+                                    <?php echo htmlspecialchars($call['license_plate']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Merk:</strong>
+                                    <?php echo htmlspecialchars($call['brand']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Model:</strong>
+                                    <?php echo htmlspecialchars($call['model']); ?>
+                                </p>
+
+                                <p>
+                                    <strong>Kleur:</strong>
+                                    <?php echo htmlspecialchars($call['color']); ?>
+                                </p>
+
+                                <div class="call-dialog-actions">
+
+                                    <form method="post" action="p-dashboard.php">
+
+                                        <input
+                                            type="hidden"
+                                            name="call_id"
+                                            value="<?php echo htmlspecialchars($call['id']); ?>">
+
+                                        <button type="submit" name="accept_call">
+                                            Oproep aannemen
+                                        </button>
+
+                                    </form>
+
+                                    <button type="button" disabled>
+                                        Oproep weigeren
+                                    </button>
+
+                                </div>
+
+                            </dialog>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <script src="js/p-dashboard.js"></script>
+</body>
+
+</html>

@@ -1,5 +1,4 @@
-CREATE DATABASE IF NOT EXISTS roadside_assistance;
-USE roadside_assistance;
+USE railway;
 
 -- roadside_assistance.resolution_options definition
 

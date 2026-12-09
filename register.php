@@ -1,9 +1,6 @@
 <?php
 
-session_start();
-
-require_once __DIR__ . '/classes/Pechverhelping/Database/Database.php';
-require_once __DIR__ . '/classes/Pechverhelping/User.php';
+require_once __DIR__ . '/bootstrap.php';
 
 use Pechverhelping\Database\Database;
 use Pechverhelping\User;
