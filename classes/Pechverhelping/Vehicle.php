@@ -25,8 +25,10 @@ class Vehicle
 
         if ($licensePlate === '') {
             $errors[] = 'Nummerplaat is verplicht.';
-        } elseif (!preg_match('/^[0-9]-[A-Z]{3}-[0-9]{3}$/', $licensePlate)) {
-            $errors[] = 'Gebruik het formaat 1-ABC-123 voor de nummerplaat.';
+        } elseif (strlen($licensePlate) > 20) {
+            $errors[] = 'Nummerplaat mag maximaal 20 tekens bevatten.';
+        } elseif (!preg_match('/^[A-Z0-9][A-Z0-9 -]*$/', $licensePlate)) {
+            $errors[] = 'Een nummerplaat mag alleen letters, cijfers, spaties en streepjes bevatten.';
         }
         if (strlen($brand) > 100) {
             $errors[] = 'Merk mag maximaal 100 tekens bevatten.';
