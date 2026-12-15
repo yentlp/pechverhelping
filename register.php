@@ -76,7 +76,10 @@ $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SE
             <?php if ($loggedIn): ?>
                 <div class="nav-actions">
                     <span class="nav-user"><?= $escape($fullName) ?></span>
-                    <a href="logout.php" class="btn btn-small btn-outline">Uitloggen</a>
+                    <form method="post" action="logout.php" class="logout-form">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($_SESSION['csrf_token']) ?>">
+                        <button type="submit" class="btn btn-small btn-outline">Uitloggen</button>
+                    </form>
                 </div>
             <?php else: ?>
                 <a href="index.php" class="register-back-link">Terug naar home</a>

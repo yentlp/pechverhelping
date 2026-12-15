@@ -21,5 +21,9 @@ spl_autoload_register(function ($className) {
     }
 });
 
-// start session
+
 session_start();
+// Genereer een CSRF-token om ongewenste acties namens de ingelogde gebruiker te voorkomen.
+if (!isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
