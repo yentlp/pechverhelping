@@ -1,3 +1,13 @@
+<?php
+
+require_once __DIR__ . '/bootstrap.php';
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -25,7 +35,12 @@
                     <li><a href="#">Mijn voertuigen</a></li>
                     <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
-                    <li><a href="#">Uitloggen</a></li>
+                    <li>
+                        <form method="post" action="logout.php" class="logout-form">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                            <button type="submit" class="account-logout-button">Uitloggen</button>
+                        </form>
+                    </li>
                 </ul>
             </nav>
         </div>

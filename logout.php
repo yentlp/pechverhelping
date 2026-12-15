@@ -1,6 +1,26 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/bootstrap.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: login.php');
+    exit;
+}
+
+$submittedToken = $_POST['csrf_token'] ?? '';
+$sessionToken = $_SESSION['csrf_token'] ?? '';
+
+if (!is_string($submittedToken)  // bevat het tekst?
+    || !is_string($sessionToken)
+    || $submittedToken === '' // kijken of tokens niet leeg zijn.
+    || $sessionToken === ''
+    || !hash_equals($sessionToken, $submittedToken) 
+    // Voorkomt CSRF-aanvallen door de tokens te vergelijken.
+    // hash_equals() beschermt de vergelijking tegen timingaanvallen.
+) {
+    header('Location: login.php');
+    exit;
+}
 
 $_SESSION = [];
 
@@ -19,5 +39,5 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: index.php');
+header('Location: login.php');
 exit;
