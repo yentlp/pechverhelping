@@ -159,6 +159,25 @@ class User
             'last_name' => $lastName,
         ];
     }
+    public function countCustomers()
+{
+    // Count users with the customer role.
+    $sql = "SELECT COUNT(DISTINCT users.id) AS total
+            FROM users
+            INNER JOIN user_roles
+                ON users.id = user_roles.user_id
+            INNER JOIN roles
+                ON user_roles.role_id = roles.id
+            WHERE roles.name = :role";
+
+    $stmt = $this->database->prepare($sql);
+    $stmt->bindValue(':role', 'customer');
+    $stmt->execute();
+
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $result['total'];
+}
 }
 
 class UserAlreadyExistsException extends \RuntimeException
