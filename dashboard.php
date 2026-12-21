@@ -32,7 +32,7 @@ if (!isset($_SESSION['user_id'])) {
                 <ul class="account-nav">
                     <li><a href="dashboard.php" aria-current="page">Dashboard</a></li>
                     <li><a href="profiel.php">Profiel</a></li>
-                    <li><a href="#">Mijn voertuigen</a></li>
+                    <li><a href="voertuigen.php">Mijn voertuigen</a></li>
                     <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
                     <li>
@@ -67,7 +67,7 @@ if (!isset($_SESSION['user_id'])) {
                     <h2>Mijn voertuigen</h2>
                     <p class="account-card-value">2</p>
                     <p class="account-card-text">Geregistreerde voertuigen</p>
-                    <a href="#" class="account-card-link">Voertuigen beheren</a>
+                    <a href="voertuigen.php"class="account-card-link">Voertuigen beheren</a>
                 </article>
 
                 <article class="account-card">
