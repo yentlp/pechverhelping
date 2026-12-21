@@ -1,6 +1,13 @@
-<php
+<?php
 
-?><!DOCTYPE html>
+require_once __DIR__ . '/bootstrap.php';
+
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$loggedIn = isset($_SESSION['user_id']);
+$fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SESSION['last_name'] ?? ''));
+
+?>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -27,13 +34,21 @@
             <nav>
                 <ul class="nav-links">
                     <li><a href="#">Home</a></li>
-                    <li><a href="#">Inloggen</a></li>
+                    <li><a href="login.php">Inloggen</a></li>
                 </ul>
             </nav>
 
             <div class="nav-actions">
-                <a href="#" class="btn btn-small btn-outline">Inloggen</a>
-                <a href="register.php" class="btn btn-small btn-orange">Account aanmaken</a>
+                <?php if ($loggedIn): ?>
+                    <span class="nav-user"><?= $escape($fullName) ?></span>
+                    <form method="post" action="logout.php" class="logout-form">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($_SESSION['csrf_token']) ?>">
+                        <button type="submit" class="btn btn-small btn-outline">Uitloggen</button>
+                    </form>
+                <?php else: ?>
+                    <a href="login.php" class="btn btn-small btn-outline">Inloggen</a>
+                    <a href="register.php" class="btn btn-small btn-orange">Account aanmaken</a>
+                <?php endif; ?>
             </div>
 
         </div>
@@ -286,7 +301,7 @@
 
 
         <!-- ================= CTA ================= -->
-
+        <?php if (!$loggedIn): ?>
         <section class="cta">
 
             <div class="container">
@@ -307,7 +322,7 @@
                         Account aanmaken
                     </a>
 
-                    <a href="#" class="btn btn-dark-outline">
+                    <a href="login.php" class="btn btn-dark-outline">
                         Ik heb al een account
                     </a>
 
@@ -316,6 +331,7 @@
             </div>
 
         </section>
+        <?php endif; ?>
 
     </main>
 
@@ -338,7 +354,7 @@
 
             <div class="footer-links">
                 <a href="#">Home</a>
-                <a href="#">Inloggen</a>
+                <a href="login.php">Inloggen</a>
                 <a href="register.php">Account aanmaken</a>
             </div>
 
