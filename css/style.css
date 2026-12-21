@@ -96,6 +96,15 @@ a {
     gap: 8px;
 }
 
+.logout-form {
+    display: inline-flex;
+}
+
+.logout-form .btn {
+    font-family: inherit;
+    cursor: pointer;
+}
+
 .nav-user {
     display: inline-flex;
     align-items: center;
@@ -1087,6 +1096,19 @@ a {
 
 .account-nav a:hover,
 .account-nav a[aria-current="page"] {
+    color: #ff6b00;
+}
+
+.account-logout-button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-logout-button:hover {
     color: #ff6b00;
 }
 
