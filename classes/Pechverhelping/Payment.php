@@ -14,7 +14,7 @@ class Payment
         $conn = $db->connect();
 
         // Add up paid membership payments.
-        $sql = "SELECT SUM(amount_incl_vat) AS total
+        $sql = "SELECT SUM(amount_excl_vat) AS total
                 FROM payments
                 WHERE membership_id IS NOT NULL
                 AND status = :status";
@@ -40,7 +40,7 @@ class Payment
     $conn = $db->connect();
 
     // Add up paid breakdown call payments.
-    $sql = "SELECT SUM(amount_incl_vat) AS total
+    $sql = "SELECT SUM(amount_excl_vat) AS total
             FROM payments
             WHERE breakdown_call_id IS NOT NULL
             AND status = :status";
