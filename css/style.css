@@ -2237,3 +2237,19 @@ a {
 .admin-recent-call strong {
     color: #101828;
 }
+
+/* Admin logout button */
+.admin-logout-button {
+    background: transparent;
+    border: 1px solid #c8d3df;
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    padding: 8px 12px;
+    transition: background 0.2s;
+}
+
+.admin-logout-button:hover {
+    background: #25496d;
+}

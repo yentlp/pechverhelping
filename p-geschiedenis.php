@@ -2,11 +2,22 @@
 
 require_once(__DIR__ . "/bootstrap.php");
 
+// Redirect visitors who are not logged in.
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Redirect users who are not mechanics.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'mechanic') {
+    header('Location: login.php');
+    exit;
+}
+
 use Pechverhelping\BreakdownCall;
 use Pechverhelping\Mechanic;
 
-// Temporary mechanic ID for local development.
-$mechanicId = 6;
+$mechanicId = (int) $_SESSION['user_id'];
 
 // Get the closed and open calls.
 $breakdownCall = new BreakdownCall();

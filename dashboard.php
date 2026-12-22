@@ -2,7 +2,14 @@
 
 require_once __DIR__ . '/bootstrap.php';
 
+// Redirect visitors who are not logged in.
 if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Redirect users who are not customers.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
     header('Location: login.php');
     exit;
 }
