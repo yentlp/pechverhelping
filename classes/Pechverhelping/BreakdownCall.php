@@ -148,4 +148,72 @@ class BreakdownCall
         // Return all closed calls for this mechanic.
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function countCalls()
+{
+    // Connect to the database.
+    $db = new Database();
+    $conn = $db->connect();
+
+    // Count all breakdown calls.
+    $sql = "SELECT COUNT(*) AS total FROM breakdown_calls";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->execute();
+
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $result['total'];
+}
+
+public function countClosedCalls()
+{
+    // Connect to the database.
+    $db = new Database();
+    $conn = $db->connect();
+
+    // Count calls with the status closed.
+    $sql = "SELECT COUNT(*) AS total
+            FROM breakdown_calls
+            WHERE status = :status";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->bindValue(':status', 'closed');
+    $stmt->execute();
+
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $result['total'];
+}
+public function getRecentClosedCalls()
+{
+    // Connect to the database.
+    $db = new Database();
+    $conn = $db->connect();
+
+    // Get the five most recently closed calls and their customers.
+    $sql = "SELECT
+                breakdown_calls.id,
+                breakdown_calls.location,
+                breakdown_calls.problem_description,
+                breakdown_calls.closed_at,
+                users.first_name,
+                users.last_name
+            FROM breakdown_calls
+            INNER JOIN memberships
+                ON breakdown_calls.membership_id = memberships.id
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            INNER JOIN users
+                ON vehicles.user_id = users.id
+            WHERE breakdown_calls.status = :status
+            ORDER BY breakdown_calls.closed_at DESC, breakdown_calls.id DESC
+            LIMIT 5";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->bindValue(':status', 'closed');
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 }

@@ -76,7 +76,7 @@ $today = $dateFormatter->format(time());
 
     <title>Dashboard pechverhelper | Pechverhelping</title>
 
-    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body class="mechanic-dashboard-page">
