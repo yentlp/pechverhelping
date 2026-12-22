@@ -7,6 +7,7 @@ use Pechverhelping\User;
 use Pechverhelping\UserAlreadyExistsException;
 
 $errors = [];
+$registrationStep = 'start';
 $successMessage = '';
 $formData = [
     'first_name' => '',
@@ -29,11 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ]);
 
     try {
+        $registrationStep = 'databaseverbinding';
         $database = (new Database())->connect();
+
+        $registrationStep = 'validatie';
         $user = new User($database);
         $errors = $user->validate($registrationData);
 
         if ($errors === []) {
+            $registrationStep = 'account opslaan';
             $user->register($registrationData);
             $successMessage = 'Je account is succesvol aangemaakt.';
             $formData = [
@@ -46,16 +51,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (UserAlreadyExistsException $exception) {
         $errors[] = 'Er bestaat al een account met dit e-mailadres.';
     } catch (\Throwable $exception) {
-        $errors[] = 'De registratie kon niet worden opgeslagen. Probeer het later opnieuw.';
-    }
+    error_log('Registratiefout bij stap: ' . $registrationStep);
+    $errors[] = 'De registratie kon niet worden opgeslagen. Probeer het later opnieuw.';
+}
 }
 
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $loggedIn = isset($_SESSION['user_id']);
 $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SESSION['last_name'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -162,4 +169,5 @@ $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SE
     </main>
 
 </body>
+
 </html>

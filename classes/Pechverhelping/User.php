@@ -84,11 +84,12 @@ class User
             }
 
             $insertStatement = $this->database->prepare(
-                'INSERT INTO users (name, email, password_hash, phone)
-                 VALUES (:name, :email, :password_hash, :phone)'
+                'INSERT INTO users (first_name, last_name, email, password_hash, phone)
+     VALUES (:first_name, :last_name, :email, :password_hash, :phone)'
             );
             $insertStatement->execute([
-                'name' => $firstName . ' ' . $lastName,
+                'first_name' => $firstName,
+                'last_name' => $lastName,
                 'email' => $email,
                 'password_hash' => $passwordHash,
                 'phone' => $phone,
@@ -99,7 +100,7 @@ class User
             $roleStatement = $this->database->prepare(
                 'SELECT id FROM roles WHERE name = :name'
             );
-            $roleStatement->execute(['name' => 'klant']);
+            $roleStatement->execute(['name' => 'customer']);
             $role = $roleStatement->fetch();
 
             if ($role !== false) {
@@ -133,43 +134,45 @@ class User
     }
 
     public function authenticate(string $email, string $password): ?array
-    {
-        $columns = $this->getUserColumns();
-        $selectName = isset($columns['name'])
-            ? 'name'
-            : 'first_name, last_name';
-        $statement = $this->database->prepare(
-            'SELECT id, ' . $selectName . ', email, phone, password_hash
-             FROM users
-             WHERE email = :email
-             LIMIT 1'
-        );
-        $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
-        $statement->execute();
-        $user = $statement->fetch();
+{
+    $columns = $this->getUserColumns();
+    $selectName = isset($columns['name'])
+        ? 'name'
+        : 'first_name, last_name';
 
-        if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
-            return null;
-        }
+    $statement = $this->database->prepare(
+        'SELECT id, ' . $selectName . ', email, phone, password_hash
+         FROM users
+         WHERE email = :email
+         LIMIT 1'
+    );
 
-        if (isset($columns['name'])) {
-            $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
-            $firstName = $nameParts[0] ?? '';
-            array_shift($nameParts);
-            $lastName = implode(' ', $nameParts);
-        } else {
-            $firstName = (string) $user['first_name'];
-            $lastName = (string) $user['last_name'];
-        }
+    $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
+    $statement->execute();
+    $user = $statement->fetch();
 
-        return [
-            'id' => (int) $user['id'],
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'email' => (string) $user['email'],
-            'phone' => (string) ($user['phone'] ?? ''),
-        ];
+    if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
+        return null;
     }
+
+    if (isset($columns['name'])) {
+        $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
+        $firstName = $nameParts[0] ?? '';
+        array_shift($nameParts);
+        $lastName = implode(' ', $nameParts);
+    } else {
+        $firstName = (string) $user['first_name'];
+        $lastName = (string) $user['last_name'];
+    }
+
+    return [
+        'id' => (int) $user['id'],
+        'first_name' => $firstName,
+        'last_name' => $lastName,
+        'email' => (string) $user['email'],
+        'phone' => (string) ($user['phone'] ?? ''),
+    ];
+}
 
     public function getProfile(int $userId): ?array
     {
@@ -281,6 +284,4 @@ class User
 }
 }
 
-class UserAlreadyExistsException extends \RuntimeException
-{
-}
+class UserAlreadyExistsException extends \RuntimeException {}
