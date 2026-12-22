@@ -134,27 +134,134 @@ class User
     }
 
     public function authenticate(string $email, string $password): ?array
-    {
-        $statement = $this->database->prepare(
-            'SELECT id, first_name, last_name, password_hash
+{
+    $columns = $this->getUserColumns();
+    $selectName = isset($columns['name'])
+        ? 'name'
+        : 'first_name, last_name';
+
+    $statement = $this->database->prepare(
+        'SELECT id, ' . $selectName . ', email, phone, password_hash
          FROM users
          WHERE email = :email
          LIMIT 1'
-        );
+    );
 
-        $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
-        $statement->execute();
+    $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
+    $statement->execute();
+    $user = $statement->fetch();
+
+    if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
+        return null;
+    }
+
+    if (isset($columns['name'])) {
+        $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
+        $firstName = $nameParts[0] ?? '';
+        array_shift($nameParts);
+        $lastName = implode(' ', $nameParts);
+    } else {
+        $firstName = (string) $user['first_name'];
+        $lastName = (string) $user['last_name'];
+    }
+
+    return [
+        'id' => (int) $user['id'],
+        'first_name' => $firstName,
+        'last_name' => $lastName,
+        'email' => (string) $user['email'],
+        'phone' => (string) ($user['phone'] ?? ''),
+    ];
+}
+
+    public function getProfile(int $userId): ?array
+    {
+        $columns = $this->getUserColumns();
+        $selectName = isset($columns['name'])
+            ? 'name'
+            : 'first_name, last_name';
+        $statement = $this->database->prepare(
+            'SELECT id, ' . $selectName . ', email, phone
+             FROM users
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $statement->execute(['id' => $userId]);
         $user = $statement->fetch();
 
-        if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
+        if ($user === false) {
             return null;
         }
 
+        if (isset($columns['name'])) {
+            $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
+            $firstName = $nameParts[0] ?? '';
+            array_shift($nameParts);
+            $lastName = implode(' ', $nameParts);
+        } else {
+            $firstName = (string) $user['first_name'];
+            $lastName = (string) $user['last_name'];
+        }
+
         return [
-            'id' => (int) $user['id'],
-            'first_name' => $user['first_name'],
-            'last_name' => $user['last_name'],
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => (string) $user['email'],
+            'phone' => (string) ($user['phone'] ?? ''),
         ];
+    }
+
+    public function updateProfileField(int $userId, string $field, string $value): void
+    {
+        $columns = $this->getUserColumns();
+        $allowedFields = ['first_name', 'last_name', 'email', 'phone'];
+
+        if (!in_array($field, $allowedFields, true)) {
+            throw new \InvalidArgumentException('Ongeldig profielveld.');
+        }
+
+        if ($field === 'email') {
+            $value = strtolower(trim($value));
+            $checkStatement = $this->database->prepare(
+                'SELECT id FROM users WHERE email = :email AND id <> :id LIMIT 1'
+            );
+            $checkStatement->execute(['email' => $value, 'id' => $userId]);
+
+            if ($checkStatement->fetch() !== false) {
+                throw new UserAlreadyExistsException();
+            }
+        }
+
+        if (($field === 'first_name' || $field === 'last_name') && isset($columns['name'])) {
+            $profile = $this->getProfile($userId);
+            if ($profile === null) {
+                throw new \RuntimeException('Gebruiker niet gevonden.');
+            }
+
+            $profile[$field] = $value;
+            $statement = $this->database->prepare(
+                'UPDATE users SET name = :name WHERE id = :id'
+            );
+            $statement->execute([
+                'name' => trim($profile['first_name'] . ' ' . $profile['last_name']),
+                'id' => $userId,
+            ]);
+            return;
+        }
+
+        $statement = $this->database->prepare(
+            'UPDATE users SET ' . $field . ' = :value WHERE id = :id'
+        );
+        $statement->execute(['value' => $value, 'id' => $userId]);
+    }
+
+    private function getUserColumns(): array
+    {
+        $columns = [];
+        foreach ($this->database->query('SHOW COLUMNS FROM users') as $column) {
+            $columns[(string) $column['Field']] = true;
+        }
+        return $columns;
     }
     public function countCustomers()
 {

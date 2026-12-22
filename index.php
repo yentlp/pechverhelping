@@ -34,7 +34,11 @@ $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SE
             <nav>
                 <ul class="nav-links">
                     <li><a href="#">Home</a></li>
-                    <li><a href="login.php">Inloggen</a></li>
+                    <?php if ($loggedIn): ?>
+                        <li><a href="dashboard.php">Dashboard</a></li>
+                    <?php else: ?>
+                        <li><a href="login.php">Inloggen</a></li>
+                    <?php endif; ?>
                 </ul>
             </nav>
 
