@@ -121,7 +121,6 @@ try {
                     <li><a href="dashboard.php">Dashboard</a></li>
                     <li><a href="profiel.php" aria-current="page">Profiel</a></li>
                     <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
                     <li>
                         <form method="post" action="logout.php" class="logout-form">

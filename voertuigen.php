@@ -40,7 +40,6 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
                     <li><a href="dashboard.php">Dashboard</a></li>
                     <li><a href="profiel.php">Profiel</a></li>
                     <li><a href="voertuigen.php" aria-current="page">Mijn voertuigen</a></li>
-                    <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
                     <li><a href="logout.php">Uitloggen</a></li>
                 </ul>
@@ -67,10 +66,12 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
                                 <th scope="col">Merk</th>
                                 <th scope="col">Model</th>
                                 <th scope="col">Kleur</th>
+                                <th scope="col">Lidmaatschap</th> <!-- Betaald of Lidmaatschap kopen -->
+                                <th scope="col">Geldig tot</th>
                             </tr>
                         </thead>
                         <tbody id="vehicle-list">
-                            <tr><td colspan="4">Voertuigen laden...</td></tr>
+                            <tr><td colspan="6">Voertuigen laden...</td></tr>
                         </tbody>
                     </table>
                 </div>

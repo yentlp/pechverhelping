@@ -2253,3 +2253,175 @@ a {
 .admin-logout-button:hover {
     background: #25496d;
 }
+
+/* Membership payment page */
+
+.payment-container {
+    max-width: 760px;
+}
+
+.payment-back {
+    display: inline-block;
+    color: #475467;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 32px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.payment-back:hover {
+    color: #ff6b00;
+}
+
+.payment-header {
+    margin-bottom: 28px;
+}
+
+.payment-label,
+.payment-card-label {
+    color: #a84300;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.payment-header h1 {
+    color: #0d2e52;
+    font-size: 32px;
+    line-height: 1.2;
+    margin: 12px 0;
+}
+
+.payment-header > p:last-child {
+    color: #667085;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.payment-card {
+    background: #ffffff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.payment-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.payment-card h2 {
+    color: #101828;
+    font-size: 21px;
+    margin-top: 8px;
+}
+
+.payment-duration {
+    background: #e8f1fb;
+    border-radius: 20px;
+    color: #0d2e52;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+}
+
+.payment-vehicle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    background: #f3f6f9;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.payment-vehicle-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.payment-vehicle strong {
+    color: #0d2e52;
+    font-size: 18px;
+}
+
+.payment-license-plate {
+    background: #ffffff;
+    border: 1px solid #d0d5dd;
+    border-radius: 5px;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 8px;
+}
+
+.payment-summary {
+    display: grid;
+    gap: 16px;
+    margin: 28px 0;
+}
+
+.payment-summary p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+
+    color: #667085;
+    font-size: 15px;
+}
+
+.payment-summary strong {
+    color: #101828;
+}
+
+.payment-summary .payment-total {
+    border-top: 1px solid #e4e7ec;
+    padding-top: 20px;
+}
+
+.payment-total span,
+.payment-total strong {
+    color: #0d2e52;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.payment-button {
+    width: 100%;
+    cursor: pointer;
+}
+
+.payment-note,
+.payment-message {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+
+
+/* Membership payment: tablet and desktop */
+
+@media (min-width: 700px) {
+    .payment-header h1 {
+        font-size: 40px;
+    }
+
+    .payment-card {
+        padding: 32px;
+    }
+
+    .payment-button {
+        width: auto;
+    }
+}

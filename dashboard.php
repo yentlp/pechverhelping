@@ -40,7 +40,6 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
                     <li><a href="dashboard.php" aria-current="page">Dashboard</a></li>
                     <li><a href="profiel.php">Profiel</a></li>
                     <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
                     <li>
                         <form method="post" action="logout.php" class="logout-form">
