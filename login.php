@@ -62,6 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['first_name'] = $user['first_name'];
                 $_SESSION['last_name'] = $user['last_name'];
+                $_SESSION['email'] = $user['email'];
+$_SESSION['phone'] = $user['phone'];
                 $_SESSION['role'] = $user['role'];
 
                 // Redirect the user to the dashboard for their role.
