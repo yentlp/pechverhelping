@@ -135,42 +135,40 @@ class User
 
     public function authenticate(string $email, string $password): ?array
 {
-    $columns = $this->getUserColumns();
-    $selectName = isset($columns['name'])
-        ? 'name'
-        : 'first_name, last_name';
+    // Get the user and their role.
+    $sql = "SELECT
+                users.id,
+                users.first_name,
+                users.last_name,
+                users.email,
+                users.phone,
+                users.password_hash,
+                roles.name AS role
+            FROM users
+            INNER JOIN user_roles
+                ON users.id = user_roles.user_id
+            INNER JOIN roles
+                ON user_roles.role_id = roles.id
+            WHERE users.email = :email";
 
-    $statement = $this->database->prepare(
-        'SELECT id, ' . $selectName . ', email, phone, password_hash
-         FROM users
-         WHERE email = :email
-         LIMIT 1'
-    );
-
+    $statement = $this->database->prepare($sql);
     $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
     $statement->execute();
-    $user = $statement->fetch();
 
-    if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
+    $user = $statement->fetch(PDO::FETCH_ASSOC);
+
+    // Check whether the user exists and the password is correct.
+    if ($user === false || !password_verify($password, $user['password_hash'])) {
         return null;
-    }
-
-    if (isset($columns['name'])) {
-        $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
-        $firstName = $nameParts[0] ?? '';
-        array_shift($nameParts);
-        $lastName = implode(' ', $nameParts);
-    } else {
-        $firstName = (string) $user['first_name'];
-        $lastName = (string) $user['last_name'];
     }
 
     return [
         'id' => (int) $user['id'],
-        'first_name' => $firstName,
-        'last_name' => $lastName,
-        'email' => (string) $user['email'],
-        'phone' => (string) ($user['phone'] ?? ''),
+        'first_name' => $user['first_name'],
+        'last_name' => $user['last_name'],
+        'email' => $user['email'],
+        'phone' => $user['phone'],
+        'role' => $user['role'],
     ];
 }
 
@@ -204,11 +202,11 @@ class User
         }
 
         return [
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'email' => (string) $user['email'],
-            'phone' => (string) ($user['phone'] ?? ''),
-        ];
+    'first_name' => $firstName,
+    'last_name' => $lastName,
+    'email' => (string) $user['email'],
+    'phone' => (string) ($user['phone'] ?? ''),
+];
     }
 
     public function updateProfileField(int $userId, string $field, string $value): void
@@ -263,10 +261,11 @@ class User
         }
         return $columns;
     }
+
     public function countCustomers()
-{
-    // Count users with the customer role.
-    $sql = "SELECT COUNT(DISTINCT users.id) AS total
+    {
+        // Count users with the customer role.
+        $sql = "SELECT COUNT(DISTINCT users.id) AS total
             FROM users
             INNER JOIN user_roles
                 ON users.id = user_roles.user_id
@@ -274,14 +273,14 @@ class User
                 ON user_roles.role_id = roles.id
             WHERE roles.name = :role";
 
-    $stmt = $this->database->prepare($sql);
-    $stmt->bindValue(':role', 'customer');
-    $stmt->execute();
+        $stmt = $this->database->prepare($sql);
+        $stmt->bindValue(':role', 'customer');
+        $stmt->execute();
 
-    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    return $result['total'];
-}
+        return $result['total'];
+    }
 }
 
 class UserAlreadyExistsException extends \RuntimeException {}

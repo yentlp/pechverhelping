@@ -8,9 +8,23 @@ require_once __DIR__ . '/classes/Pechverhelping/User.php';
 use Pechverhelping\Database\Database;
 use Pechverhelping\User;
 
-if (isset($_SESSION['user_id'])) {
-    header('Location: dashboard.php');
-    exit;
+// Redirect logged-in users to their dashboard.
+if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
+
+    if ($_SESSION['role'] === 'mechanic') {
+        header('Location: p-dashboard.php');
+        exit;
+    }
+
+    if ($_SESSION['role'] === 'admin') {
+        header('Location: admin-dashboard.php');
+        exit;
+    }
+
+    if ($_SESSION['role'] === 'customer') {
+        header('Location: dashboard.php');
+        exit;
+    }
 }
 
 $errors = [];
@@ -49,10 +63,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['first_name'] = $user['first_name'];
                 $_SESSION['last_name'] = $user['last_name'];
                 $_SESSION['email'] = $user['email'];
-                $_SESSION['phone'] = $user['phone'];
+$_SESSION['phone'] = $user['phone'];
+                $_SESSION['role'] = $user['role'];
 
-                header('Location: dashboard.php');
-                exit;
+                // Redirect the user to the dashboard for their role.
+                if ($user['role'] === 'mechanic') {
+                    header('Location: p-dashboard.php');
+                    exit;
+                }
+
+                if ($user['role'] === 'admin') {
+                    header('Location: admin-dashboard.php');
+                    exit;
+                }
+
+                if ($user['role'] === 'customer') {
+                    header('Location: dashboard.php');
+                    exit;
+                }
+
+                // Stop the login if the role is not recognised.
+                session_unset();
+                session_destroy();
+
+                $errors[] = 'Je account heeft geen geldige rol. Neem contact op met een beheerder.';
             }
         } catch (\Throwable $exception) {
             $errors[] = 'Inloggen is momenteel niet mogelijk. Probeer het later opnieuw.';
@@ -60,10 +94,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -116,8 +151,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
                             maxlength="255"
                             value="<?= $escape($email) ?>"
                             aria-describedby="<?= $errors !== [] ? 'login-error' : '' ?>"
-                            required
-                        >
+                            required>
                     </div>
 
                     <div class="login-field">
@@ -127,8 +161,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
                             id="password"
                             name="password"
                             autocomplete="current-password"
-                            required
-                        >
+                            required>
                     </div>
 
                     <button class="btn btn-orange login-submit" type="submit">Inloggen</button>
@@ -141,4 +174,5 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
         </div>
     </main>
 </body>
+
 </html>

@@ -11,9 +11,23 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+// Redirect users who are not customers.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
+    header('Location: login.php');
+    exit;
+}
+
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $errors = [];
 $successMessage = '';
+
+// Set empty profile values before loading data.
+$profile = [
+    'first_name' => '',
+    'last_name' => '',
+    'email' => '',
+    'phone' => '',
+];
 
 try {
     $database = (new Database())->connect();
@@ -107,7 +121,6 @@ try {
                     <li><a href="dashboard.php">Dashboard</a></li>
                     <li><a href="profiel.php" aria-current="page">Profiel</a></li>
                     <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
                     <li>
                         <form method="post" action="logout.php" class="logout-form">

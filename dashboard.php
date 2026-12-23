@@ -2,7 +2,14 @@
 
 require_once __DIR__ . '/bootstrap.php';
 
+// Redirect visitors who are not logged in.
 if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Redirect users who are not customers.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
     header('Location: login.php');
     exit;
 }
@@ -33,7 +40,6 @@ if (!isset($_SESSION['user_id'])) {
                     <li><a href="dashboard.php" aria-current="page">Dashboard</a></li>
                     <li><a href="profiel.php">Profiel</a></li>
                     <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Lidmaatschap</a></li>
                     <li><a href="#">Mijn pechoproepen</a></li>
                     <li>
                         <form method="post" action="logout.php" class="logout-form">
