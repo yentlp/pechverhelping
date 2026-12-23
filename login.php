@@ -8,8 +8,21 @@ require_once __DIR__ . '/classes/Pechverhelping/User.php';
 use Pechverhelping\Database\Database;
 use Pechverhelping\User;
 
+$redirectForRoles = static function (array $roles): string {
+    if (in_array('admin', $roles, true) || in_array('beheerder', $roles, true)) {
+        return 'admin-dashboard.php';
+    }
+    if (in_array('mechanic', $roles, true) || in_array('monteur', $roles, true)) {
+        return 'p-dashboard.php';
+    }
+    if (in_array('customer', $roles, true) || in_array('klant', $roles, true)) {
+        return 'dashboard.php';
+    }
+    return 'index.php';
+};
+
 if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
+    header('Location: ' . $redirectForRoles($_SESSION['roles'] ?? []));
     exit;
 }
 
@@ -48,8 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['first_name'] = $user['first_name'];
                 $_SESSION['last_name'] = $user['last_name'];
+                $_SESSION['roles'] = $user['roles'];
 
-                header('Location: index.php');
+                header('Location: ' . $redirectForRoles($user['roles']));
                 exit;
             }
         } catch (\Throwable $exception) {

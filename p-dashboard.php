@@ -5,11 +5,21 @@ require_once(__DIR__ . "/bootstrap.php");
 use Pechverhelping\BreakdownCall;
 use Pechverhelping\Mechanic;
 
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+if (!in_array('monteur', $_SESSION['roles'] ?? [], true)
+    && !in_array('mechanic', $_SESSION['roles'] ?? [], true)) {
+    http_response_code(403);
+    exit('Je hebt geen toegang tot het pechverhelperdashboard.');
+}
+
 // Create a BreakdownCall object.
 $breakdownCall = new BreakdownCall();
 
-// Temporary mechanic ID for local development.
-$mechanicId = 6;
+$mechanicId = (int) $_SESSION['user_id'];
 
 // Message shown after submitting the form.
 $message = '';
@@ -38,6 +48,26 @@ if (isset($_POST['accept_call'])) {
     }
 }
 
+if (isset($_POST['reject_call'])) {
+    $message = 'De oproep blijft open voor andere pechverhelpers.';
+}
+
+if (isset($_POST['update_call_status'])) {
+    $callId = (int) ($_POST['call_id'] ?? 0);
+    $status = (string) ($_POST['call_status'] ?? '');
+    $updated = $breakdownCall->updateCallStatus($callId, $mechanicId, $status);
+
+    $statusMessages = [
+        'on_the_way' => 'De oproep staat nu op onderweg.',
+        'on_site' => 'De oproep staat nu op ter plaatse.',
+        'closed' => 'De oproep is afgerond.',
+    ];
+
+    $message = $updated
+        ? ($statusMessages[$status] ?? 'De status is aangepast.')
+        : 'De status kon niet worden aangepast.';
+}
+
 // Get the calls after processing the form.
 $openCalls = $breakdownCall->getOpenCalls();
 $activeCalls = $breakdownCall->getActiveCalls($mechanicId);
@@ -53,18 +83,31 @@ $statusLabels = [
     'on_site' => 'Ter plaatse'
 ];
 
-// Set the timezone to Brussels.
-date_default_timezone_set('Europe/Brussels');
-
-// Format the current date in Dutch.
-$dateFormatter = new IntlDateFormatter(
-    'nl_BE',
-    IntlDateFormatter::FULL,
-    IntlDateFormatter::NONE,
-    'Europe/Brussels'
-);
-
-$today = $dateFormatter->format(time());
+$days = [
+    'Sunday' => 'zondag',
+    'Monday' => 'maandag',
+    'Tuesday' => 'dinsdag',
+    'Wednesday' => 'woensdag',
+    'Thursday' => 'donderdag',
+    'Friday' => 'vrijdag',
+    'Saturday' => 'zaterdag',
+];
+$months = [
+    'January' => 'januari',
+    'February' => 'februari',
+    'March' => 'maart',
+    'April' => 'april',
+    'May' => 'mei',
+    'June' => 'juni',
+    'July' => 'juli',
+    'August' => 'augustus',
+    'September' => 'september',
+    'October' => 'oktober',
+    'November' => 'november',
+    'December' => 'december',
+];
+$today = $days[date('l')] . ' ' . date('j') . ' '
+    . $months[date('F')] . ' ' . date('Y');
 
 ?>
 <!DOCTYPE html>
@@ -99,7 +142,6 @@ $today = $dateFormatter->format(time());
                         Dashboard
                     </a>
                 </li>
-                <li><span>Mijn oproepen</span></li>
                 <li><a href="p-geschiedenis.php">Geschiedenis</a></li>
             </ul>
         </nav>
@@ -177,9 +219,55 @@ $today = $dateFormatter->format(time());
                                         <?php echo htmlspecialchars($call['created_at']); ?>
                                     </p>
 
-                                    <span class="mechanic-coming-soon">
-                                        Details bekijken volgt later
-                                    </span>
+                                    <details class="mechanic-call-details">
+                                        <summary>Alle gegevens bekijken</summary>
+                                        <dl>
+                                            <div>
+                                                <dt>Klant</dt>
+                                                <dd><?php echo htmlspecialchars(trim($call['first_name'] . ' ' . $call['last_name'])); ?></dd>
+                                            </div>
+                                            <div>
+                                                <dt>Nummerplaat</dt>
+                                                <dd><?php echo htmlspecialchars($call['license_plate']); ?></dd>
+                                            </div>
+                                            <div>
+                                                <dt>Voertuig</dt>
+                                                <dd><?php echo htmlspecialchars(trim($call['brand'] . ' ' . $call['model'])); ?></dd>
+                                            </div>
+                                            <div>
+                                                <dt>Kleur</dt>
+                                                <dd><?php echo htmlspecialchars($call['color']); ?></dd>
+                                            </div>
+                                        </dl>
+                                    </details>
+
+                                    <form method="post" action="p-dashboard.php" class="mechanic-status-actions">
+                                        <input type="hidden" name="call_id" value="<?php echo (int) $call['id']; ?>">
+
+                                        <?php if ($call['status'] === 'accepted'): ?>
+                                            <button type="submit" name="update_call_status" value="1"
+                                                onclick="this.form.call_status.value='on_the_way'">
+                                                Onderweg
+                                            </button>
+                                            <input type="hidden" name="call_status" value="on_the_way">
+                                        <?php elseif ($call['status'] === 'on_the_way'): ?>
+                                            <button type="submit" name="update_call_status" value="1"
+                                                onclick="this.form.call_status.value='on_site'">
+                                                Ter plaatse
+                                            </button>
+                                            <input type="hidden" name="call_status" value="on_site">
+                                        <?php elseif ($call['status'] === 'on_site'): ?>
+                                            <input type="hidden" name="call_status" value="closed">
+                                        <?php endif; ?>
+
+                                        <?php if (in_array($call['status'], ['accepted', 'on_the_way', 'on_site'], true)): ?>
+                                            <button type="submit" name="update_call_status" value="1"
+                                                onclick="this.form.call_status.value='closed'"
+                                                class="mechanic-complete-button">
+                                                Afgerond
+                                            </button>
+                                        <?php endif; ?>
+                                    </form>
 
                                 </article>
 
@@ -305,9 +393,14 @@ $today = $dateFormatter->format(time());
 
                                     </form>
 
-                                    <button type="button" disabled>
-                                        Oproep weigeren
-                                    </button>
+                                    <form method="post" action="p-dashboard.php">
+                                        <input type="hidden"
+                                            name="call_id"
+                                            value="<?php echo (int) $call['id']; ?>">
+                                        <button type="submit" name="reject_call" class="mechanic-reject-button">
+                                            Niet aannemen
+                                        </button>
+                                    </form>
 
                                 </div>
 

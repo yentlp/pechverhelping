@@ -11,10 +11,12 @@ class Mechanic
         $db = new Database();
         $conn = $db->connect();
 
-        // Get the name of the selected user
-        $sql = "SELECT first_name, last_name
-                FROM users
-                WHERE id = :id";
+        $columns = $conn->query('SHOW COLUMNS FROM users')->fetchAll(PDO::FETCH_COLUMN);
+        if (in_array('first_name', $columns, true) && in_array('last_name', $columns, true)) {
+            $sql = 'SELECT first_name, last_name FROM users WHERE id = :id';
+        } else {
+            $sql = 'SELECT name AS first_name, "" AS last_name FROM users WHERE id = :id';
+        }
 
         $stmt = $conn->prepare($sql);
         $stmt->bindValue(':id', $mechanicId);
