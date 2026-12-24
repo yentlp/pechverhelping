@@ -154,13 +154,13 @@ class User
     }
 
     public function authenticate(string $email, string $password): ?array
-{
-    $columns = $this->getUserColumns();
-    $nameSelect = isset($columns['name'])
-        ? 'users.name AS full_name'
-        : 'users.first_name, users.last_name';
+    {
+        $columns = $this->getUserColumns();
+        $nameSelect = isset($columns['name'])
+            ? 'users.name AS full_name'
+            : 'users.first_name, users.last_name';
 
-    $sql = "SELECT
+        $sql = "SELECT
                 users.id,
                 " . $nameSelect . ",
                 users.email,
@@ -174,43 +174,43 @@ class User
                 ON user_roles.role_id = roles.id
             WHERE users.email = :email";
 
-    $statement = $this->database->prepare($sql);
-    $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
-    $statement->execute();
+        $statement = $this->database->prepare($sql);
+        $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
+        $statement->execute();
 
-    $user = $statement->fetch(PDO::FETCH_ASSOC);
+        $user = $statement->fetch(PDO::FETCH_ASSOC);
 
-    // Check whether the user exists and the password is correct.
-    if ($user === false || !password_verify($password, $user['password_hash'])) {
-        return null;
+        // Check whether the user exists and the password is correct.
+        if ($user === false || !password_verify($password, $user['password_hash'])) {
+            return null;
+        }
+
+        $roleNames = [
+            'klant' => 'customer',
+            'monteur' => 'mechanic',
+            'beheerder' => 'admin',
+        ];
+        $role = $roleNames[$user['role']] ?? $user['role'];
+
+        if (isset($columns['name'])) {
+            $nameParts = preg_split('/\s+/', trim((string) $user['full_name'])) ?: []; // preg_split = splitst een string op in meerdere delen op basis van een regex-patroon.
+            $firstName = $nameParts[0] ?? '';
+            array_shift($nameParts);
+            $lastName = implode(' ', $nameParts);
+        } else {
+            $firstName = (string) $user['first_name'];
+            $lastName = (string) $user['last_name'];
+        }
+
+        return [
+            'id' => (int) $user['id'],
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $user['email'],
+            'phone' => $user['phone'],
+            'role' => $role,
+        ];
     }
-
-    $roleNames = [
-        'klant' => 'customer',
-        'monteur' => 'mechanic',
-        'beheerder' => 'admin',
-    ];
-    $role = $roleNames[$user['role']] ?? $user['role'];
-
-    if (isset($columns['name'])) {
-        $nameParts = preg_split('/\s+/', trim((string) $user['full_name'])) ?: []; // preg_split = splitst een string op in meerdere delen op basis van een regex-patroon.
-        $firstName = $nameParts[0] ?? '';
-        array_shift($nameParts);
-        $lastName = implode(' ', $nameParts);
-    } else {
-        $firstName = (string) $user['first_name'];
-        $lastName = (string) $user['last_name'];
-    }
-
-    return [
-        'id' => (int) $user['id'],
-        'first_name' => $firstName,
-        'last_name' => $lastName,
-        'email' => $user['email'],
-        'phone' => $user['phone'],
-        'role' => $role,
-    ];
-}
 
     public function getProfile(int $userId): ?array
     {
@@ -387,8 +387,18 @@ class User
         }
 
         $statement = $this->database->prepare(
-            'SELECT DISTINCT ' . $select . '
-             FROM users u
+            'SELECT DISTINCT ' . $select . ',
+        (
+            SELECT COUNT(DISTINCT m.id)
+            FROM memberships m
+            INNER JOIN vehicles v ON v.id = m.vehicle_id
+            INNER JOIN payments p ON p.membership_id = m.id
+            WHERE v.user_id = u.id
+              AND m.start_date <= CURDATE()
+              AND m.end_date >= CURDATE()
+              AND p.status = :paid
+        ) AS active_memberships
+     FROM users u
              INNER JOIN user_roles ur ON ur.user_id = u.id
              INNER JOIN roles r ON r.id = ur.role_id
              WHERE r.name IN (:customer, :klant)
@@ -398,12 +408,13 @@ class User
         $statement->execute([
             'customer' => 'customer',
             'klant' => 'klant',
+            'paid' => 'paid',
         ]);
 
         return $statement->fetchAll();
     }
 
-        public function getCustomerDetails(int $customerId): ?array
+    public function getCustomerDetails(int $customerId): ?array
     {
         $columns = $this->getUserColumns();
 
@@ -480,6 +491,43 @@ class User
         return in_array('admin', $roles, true)
             || in_array('beheerder', $roles, true);
     }
+
+    public function emailExistsForOtherUser(string $email, int $userId): bool
+{
+    // Check whether another user already has this email address.
+    $sql = "SELECT id
+            FROM users
+            WHERE email = :email
+            AND id != :id";
+
+    $stmt = $this->database->prepare($sql);
+    $stmt->execute([
+        'email' => strtolower(trim($email)),
+        'id' => $userId,
+    ]);
+
+    return $stmt->fetch() !== false;
+}
+
+    public function updateCustomer(int $customerId, array $data): void
+{
+    // Update the customer's personal details.
+    $sql = "UPDATE users
+            SET first_name = :first_name,
+                last_name = :last_name,
+                email = :email,
+                phone = :phone
+            WHERE id = :id";
+
+    $stmt = $this->database->prepare($sql);
+    $stmt->execute([
+        'first_name' => $data['first_name'],
+        'last_name' => $data['last_name'],
+        'email' => $data['email'],
+        'phone' => $data['phone'],
+        'id' => $customerId,
+    ]);
+}
 }
 
 class UserAlreadyExistsException extends \RuntimeException {}

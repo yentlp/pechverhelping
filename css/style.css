@@ -2237,3 +2237,124 @@ a {
 .admin-recent-call strong {
     color: #101828;
 }
+
+/* Admin customer overview */
+.admin-customer-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background-color: #fff;
+    border: 1px solid #e1e6ec;
+    border-radius: 12px;
+}
+
+.admin-customer-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-customer-table th,
+.admin-customer-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e1e6ec;
+}
+
+.admin-customer-table th {
+    color: #0e2c50;
+    background-color: #eaf1f8;
+    font-size: 14px;
+}
+
+.admin-customer-table tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-customer-link {
+    color: #0e2c50;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.admin-customer-link:hover {
+    color: #a84300;
+    text-decoration: underline;
+}
+
+/* Larger screens */
+@media (min-width: 768px) {
+    .admin-customer-table th,
+    .admin-customer-table td {
+        padding: 16px;
+    }
+}
+
+/* Admin customer form */
+.admin-customer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background-color: #fff;
+    border: 1px solid #e1e6ec;
+    border-radius: 12px;
+}
+
+.admin-customer-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: #0e2c50;
+    font-weight: 600;
+}
+
+.admin-customer-form input:not([type="hidden"]) {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #b8c5d3;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.admin-customer-form input:not([type="hidden"]):focus {
+    outline: 2px solid #0e2c50;
+    outline-offset: 2px;
+}
+
+.admin-customer-form button {
+    padding: 12px 20px;
+    color: #fff;
+    background-color: #0e2c50;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.admin-customer-form button:hover {
+    background-color: #1b426c;
+}
+
+.admin-customer-form a {
+    color: #0e2c50;
+    text-align: center;
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .admin-customer-form {
+        max-width: 600px;
+        padding: 32px;
+    }
+
+    .admin-customer-form button {
+        align-self: flex-start;
+    }
+
+    .admin-customer-form a {
+        align-self: flex-start;
+    }
+}
