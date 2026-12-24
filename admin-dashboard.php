@@ -2,6 +2,18 @@
 
 require_once(__DIR__ . '/bootstrap.php');
 
+// Redirect visitors who are not logged in.
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Redirect users who are not admins.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+    header('Location: login.php');
+    exit;
+}
+
 use Pechverhelping\BreakdownCall;
 use Pechverhelping\Database\Database;
 use Pechverhelping\User;
@@ -69,6 +81,18 @@ $profitability = $totalMembershipPayments + $totalCallPayments - $totalCallCosts
                 <li><a href="klanten.php">Klanten</a></li>
                 <li>Pechverhelpers</li>
                 <li>Winstgevendheid</li>
+                <li>
+                    <form method="post" action="logout.php">
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+
+                        <button type="submit" class="admin-logout-button">
+                            Uitloggen
+                        </button>
+                    </form>
+                </li>
             </ul>
         </nav>
 
@@ -84,112 +108,112 @@ $profitability = $totalMembershipPayments + $totalCallPayments - $totalCallCosts
 
         <section aria-labelledby="admin-overview-title">
 
-    <h2 id="admin-overview-title">Overzicht</h2>
+            <h2 id="admin-overview-title">Overzicht</h2>
 
-   <article class="admin-profit-card">
+            <article class="admin-profit-card">
 
-    <h3>Winstgevendheid</h3>
+                <h3>Winstgevendheid</h3>
 
-    <div class="admin-profit-details">
+                <div class="admin-profit-details">
 
-        <p>
-            <span>Betaald lidgeld</span>
-            <strong>
-                € <?php echo number_format((float) $totalMembershipPayments, 2, ',', '.'); ?>
-            </strong>
-        </p>
+                    <p>
+                        <span>Betaald lidgeld</span>
+                        <strong>
+                            € <?php echo number_format((float) $totalMembershipPayments, 2, ',', '.'); ?>
+                        </strong>
+                    </p>
 
-        <p>
-            <span>Betaalde oproepen</span>
-            <strong>
-                € <?php echo number_format((float) $totalCallPayments, 2, ',', '.'); ?>
-            </strong>
-        </p>
+                    <p>
+                        <span>Betaalde oproepen</span>
+                        <strong>
+                            € <?php echo number_format((float) $totalCallPayments, 2, ',', '.'); ?>
+                        </strong>
+                    </p>
 
-        <p>
-            <span>Kost afgehandelde oproepen</span>
-            <strong>
-                − € <?php echo number_format((float) $totalCallCosts, 2, ',', '.'); ?>
-            </strong>
-        </p>
+                    <p>
+                        <span>Kost afgehandelde oproepen</span>
+                        <strong>
+                            − € <?php echo number_format((float) $totalCallCosts, 2, ',', '.'); ?>
+                        </strong>
+                    </p>
 
-        <p class="admin-profit-total">
-            <span>Resultaat</span>
-            <strong>
-                € <?php echo number_format((float) $profitability, 2, ',', '.'); ?>
-            </strong>
-        </p>
+                    <p class="admin-profit-total">
+                        <span>Resultaat</span>
+                        <strong>
+                            € <?php echo number_format((float) $profitability, 2, ',', '.'); ?>
+                        </strong>
+                    </p>
 
-    </div>
+                </div>
 
-    <small>Alle bedragen zijn exclusief btw.</small>
+                <small>Alle bedragen zijn exclusief btw.</small>
 
-</article>
-
-    <div class="admin-stats">
-
-        <article class="admin-stat-card">
-            <h3>Aantal oproepen</h3>
-            <p><?php echo htmlspecialchars((string) $totalCalls); ?></p>
-            <small>Totaal aantal oproepen</small>
-        </article>
-
-        <article class="admin-stat-card">
-            <h3>Afgehandelde oproepen</h3>
-            <p><?php echo htmlspecialchars((string) $closedCalls); ?></p>
-            <small>Totaal aantal afgehandelde oproepen</small>
-        </article>
-
-        <article class="admin-stat-card">
-            <h3>Aantal klanten</h3>
-            <p><?php echo htmlspecialchars((string) $totalCustomers); ?></p>
-            <small>Totaal aantal klanten</small>
-        </article>
-
-    </div>
-
-</section>
-
-<section class="admin-recent-calls"
-    aria-labelledby="recent-calls-title">
-
-    <h2 id="recent-calls-title">Recent afgehandelde oproepen</h2>
-
-    <?php if (empty($recentClosedCalls)): ?>
-
-        <p>Er zijn nog geen afgehandelde oproepen.</p>
-
-    <?php else: ?>
-
-        <?php foreach ($recentClosedCalls as $call): ?>
-
-            <article class="admin-recent-call">
-                <h3>
-    <?php echo htmlspecialchars($call['first_name']); ?>
-    <?php echo htmlspecialchars($call['last_name']); ?>
-</h3>
-
-                <p>
-                    <strong>Locatie:</strong>
-                    <?php echo htmlspecialchars($call['location']); ?>
-                </p>
-
-                <p>
-                    <strong>Probleem:</strong>
-                    <?php echo htmlspecialchars($call['problem_description']); ?>
-                </p>
-
-                <p>
-                    <strong>Afgesloten op:</strong>
-                    <?php echo htmlspecialchars($call['closed_at']); ?>
-                </p>
             </article>
 
-        <?php endforeach; ?>
+            <div class="admin-stats">
 
-    <?php endif; ?>
+                <article class="admin-stat-card">
+                    <h3>Aantal oproepen</h3>
+                    <p><?php echo htmlspecialchars((string) $totalCalls); ?></p>
+                    <small>Totaal aantal oproepen</small>
+                </article>
 
-</section>
+                <article class="admin-stat-card">
+                    <h3>Afgehandelde oproepen</h3>
+                    <p><?php echo htmlspecialchars((string) $closedCalls); ?></p>
+                    <small>Totaal aantal afgehandelde oproepen</small>
+                </article>
+
+                <article class="admin-stat-card">
+                    <h3>Aantal klanten</h3>
+                    <p><?php echo htmlspecialchars((string) $totalCustomers); ?></p>
+                    <small>Totaal aantal klanten</small>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="admin-recent-calls"
+            aria-labelledby="recent-calls-title">
+
+            <h2 id="recent-calls-title">Recent afgehandelde oproepen</h2>
+
+            <?php if (empty($recentClosedCalls)): ?>
+
+                <p>Er zijn nog geen afgehandelde oproepen.</p>
+
+            <?php else: ?>
+
+                <?php foreach ($recentClosedCalls as $call): ?>
+
+                    <article class="admin-recent-call">
+                        <h3>
+                            <?php echo htmlspecialchars($call['first_name']); ?>
+                            <?php echo htmlspecialchars($call['last_name']); ?>
+                        </h3>
+
+                        <p>
+                            <strong>Locatie:</strong>
+                            <?php echo htmlspecialchars($call['location']); ?>
+                        </p>
+
+                        <p>
+                            <strong>Probleem:</strong>
+                            <?php echo htmlspecialchars($call['problem_description']); ?>
+                        </p>
+
+                        <p>
+                            <strong>Afgesloten op:</strong>
+                            <?php echo htmlspecialchars($call['closed_at']); ?>
+                        </p>
+                    </article>
+
+                <?php endforeach; ?>
+
+            <?php endif; ?>
+
+        </section>
 
     </main>
 

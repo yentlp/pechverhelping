@@ -2,18 +2,24 @@
 
 require_once(__DIR__ . "/bootstrap.php");
 
+// Redirect visitors who are not logged in.
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Redirect users who are not mechanics.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'mechanic') {
+    header('Location: login.php');
+    exit;
+}
+
 use Pechverhelping\BreakdownCall;
 use Pechverhelping\Mechanic;
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
-}
-
-if (!in_array('monteur', $_SESSION['roles'] ?? [], true)
-    && !in_array('mechanic', $_SESSION['roles'] ?? [], true)) {
-    http_response_code(403);
-    exit('Je hebt geen toegang tot het pechverhelperdashboard.');
 }
 
 // Create a BreakdownCall object.
@@ -26,10 +32,19 @@ $message = '';
 
 // Check whether the accept button was clicked.
 if (isset($_POST['accept_call'])) {
+    // Check the form token before accepting a call.
+    if (
+        empty($_SESSION['csrf_token']) ||
+        empty($_POST['csrf_token']) ||
+        !is_string($_POST['csrf_token']) ||
+        !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
+    ) {
+        http_response_code(403);
+        exit('De formuliercontrole is verlopen. Vernieuw de pagina en probeer opnieuw.');
+    }
 
     // Check whether a call ID was sent.
     if (!empty($_POST['call_id'])) {
-
         $callId = $_POST['call_id'];
 
         // Try to assign the call to the mechanic.
@@ -42,7 +57,6 @@ if (isset($_POST['accept_call'])) {
                 . 'Controleer of je al een actieve oproep hebt '
                 . 'of dat de oproep nog beschikbaar is.';
         }
-
     } else {
         $message = 'Er is geen oproep geselecteerd.';
     }
@@ -159,13 +173,19 @@ $today = $days[date('l')] . ' ' . date('j') . ' '
                 <header class="mechanic-page-header">
                     <p class="mechanic-page-label">DASHBOARD</p>
 
-                    <!-- Temporary example content -->
                     <?php if ($mechanicData): ?>
-                        <h1>Welkom, <?php echo htmlspecialchars($mechanicData['first_name']); ?></h1>
+                        <h1>
+                            Welkom,
+                            <?php echo htmlspecialchars($mechanicData['first_name']); ?>
+                        </h1>
                     <?php else: ?>
                         <h1>Welkom, pechverhelper</h1>
                     <?php endif; ?>
-                    <p class="mechanic-page-date"><?php echo htmlspecialchars($today); ?></p>
+
+                    <p class="mechanic-page-date">
+                        <?php echo htmlspecialchars($today); ?>
+                    </p>
+
                     <?php if (!empty($message)): ?>
                         <div class="dashboard-message" role="status">
                             <?php echo htmlspecialchars($message); ?>
@@ -174,7 +194,8 @@ $today = $days[date('l')] . ' ' . date('j') . ' '
 
                 </header>
 
-                <section class="mechanic-section"
+                <section
+                    class="mechanic-section"
                     aria-labelledby="active-calls-title">
 
                     <div class="mechanic-section-heading">
@@ -276,20 +297,21 @@ $today = $days[date('l')] . ' ' . date('j') . ' '
                         <?php endif; ?>
 
                     </div>
-                </section>
 
-                
+                </section>
 
             </div>
 
         </main>
 
-        <aside class="mechanic-open-panel"
+        <aside
+            class="mechanic-open-panel"
             aria-labelledby="open-calls-title">
 
             <div class="mechanic-open-panel-heading">
                 <h2 id="open-calls-title">Open oproepen</h2>
                 <p>De oudste oproep staat bovenaan.</p>
+                <p id="calls-last-refresh">Nog niet automatisch vernieuwd.</p>
             </div>
 
             <div class="mechanic-open-list">
@@ -393,14 +415,9 @@ $today = $days[date('l')] . ' ' . date('j') . ' '
 
                                     </form>
 
-                                    <form method="post" action="p-dashboard.php">
-                                        <input type="hidden"
-                                            name="call_id"
-                                            value="<?php echo (int) $call['id']; ?>">
-                                        <button type="submit" name="reject_call" class="mechanic-reject-button">
-                                            Niet aannemen
-                                        </button>
-                                    </form>
+                                    <button type="button" disabled>
+                                        Oproep weigeren
+                                    </button>
 
                                 </div>
 
@@ -420,6 +437,6 @@ $today = $days[date('l')] . ' ' . date('j') . ' '
     </div>
 
     <script src="js/p-dashboard.js"></script>
-</body>
 
+</body>
 </html>

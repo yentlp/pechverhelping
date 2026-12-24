@@ -2,19 +2,20 @@
 
 require_once(__DIR__ . "/bootstrap.php");
 
-use Pechverhelping\BreakdownCall;
-use Pechverhelping\Mechanic;
-
+// Redirect visitors who are not logged in.
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
-if (!in_array('monteur', $_SESSION['roles'] ?? [], true)
-    && !in_array('mechanic', $_SESSION['roles'] ?? [], true)) {
-    http_response_code(403);
-    exit('Je hebt geen toegang tot deze pagina.');
+// Redirect users who are not mechanics.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'mechanic') {
+    header('Location: login.php');
+    exit;
 }
+
+use Pechverhelping\BreakdownCall;
+use Pechverhelping\Mechanic;
 
 $mechanicId = (int) $_SESSION['user_id'];
 
@@ -161,6 +162,22 @@ $mechanicData = $mechanic->getById($mechanicId);
             </div>
 
         </main>
+
+        <aside class="mechanic-open-panel"
+               aria-labelledby="open-calls-title">
+
+            <div class="mechanic-open-panel-heading">
+                <h2 id="open-calls-title">Open oproepen</h2>
+                <p>De oudste oproep staat bovenaan.</p>
+                <p id="calls-last-refresh">Nog niet automatisch vernieuwd.</p>
+            </div>
+
+            <div class="mechanic-open-list">
+
+               <?php require __DIR__ . '/includes/open-calls.php'; ?>
+            </div>
+
+        </aside>
 
     </div>
 

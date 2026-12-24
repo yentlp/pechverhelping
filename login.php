@@ -22,7 +22,7 @@ $redirectForRoles = static function (array $roles): string {
 };
 
 if (isset($_SESSION['user_id'])) {
-    header('Location: ' . $redirectForRoles($_SESSION['roles'] ?? []));
+    header('Location: index.php');
     exit;
 }
 
@@ -61,9 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['first_name'] = $user['first_name'];
                 $_SESSION['last_name'] = $user['last_name'];
-                $_SESSION['roles'] = $user['roles'];
+                $_SESSION['role'] = $user['role'];
 
-                header('Location: ' . $redirectForRoles($user['roles']));
+                header('Location: ' . $redirectForRoles([$user['role']]));
                 exit;
             }
         } catch (\Throwable $exception) {
@@ -72,10 +72,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -128,8 +129,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
                             maxlength="255"
                             value="<?= $escape($email) ?>"
                             aria-describedby="<?= $errors !== [] ? 'login-error' : '' ?>"
-                            required
-                        >
+                            required>
                     </div>
 
                     <div class="login-field">
@@ -139,8 +139,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
                             id="password"
                             name="password"
                             autocomplete="current-password"
-                            required
-                        >
+                            required>
                     </div>
 
                     <button class="btn btn-orange login-submit" type="submit">Inloggen</button>
@@ -153,4 +152,5 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
         </div>
     </main>
 </body>
+
 </html>

@@ -83,39 +83,39 @@ class User
                 throw new UserAlreadyExistsException();
             }
 
-            $columnStatement = $this->database->query("SHOW COLUMNS FROM users");
-            $columns = $columnStatement->fetchAll(PDO::FETCH_COLUMN);
+            $columns = $this->getUserColumns();
 
-            if (in_array('first_name', $columns, true) && in_array('last_name', $columns, true)) {
+            if (isset($columns['name'])) {
+                $insertStatement = $this->database->prepare(
+                    'INSERT INTO users (name, email, password_hash, phone)
+                     VALUES (:name, :email, :password_hash, :phone)'
+                );
+                $insertStatement->execute([
+                    'name' => trim($firstName . ' ' . $lastName),
+                    'email' => $email,
+                    'password_hash' => $passwordHash,
+                    'phone' => $phone,
+                ]);
+            } else {
                 $insertStatement = $this->database->prepare(
                     'INSERT INTO users (first_name, last_name, email, password_hash, phone)
                      VALUES (:first_name, :last_name, :email, :password_hash, :phone)'
                 );
-                $insertValues = [
+                $insertStatement->execute([
                     'first_name' => $firstName,
                     'last_name' => $lastName,
                     'email' => $email,
                     'password_hash' => $passwordHash,
                     'phone' => $phone,
-                ];
-            } else {
-                $insertStatement = $this->database->prepare(
-                    'INSERT INTO users (name, email, password_hash, phone)
-                     VALUES (:name, :email, :password_hash, :phone)'
-                );
-                $insertValues = [
-                    'name' => $firstName . ' ' . $lastName,
-                    'email' => $email,
-                    'password_hash' => $passwordHash,
-                    'phone' => $phone,
-                ];
+                ]);
             }
-            $insertStatement->execute($insertValues);
 
             $userId = (int) $this->database->lastInsertId();
 
             $roleStatement = $this->database->prepare(
-                'SELECT id FROM roles WHERE name IN (:customer, :klant) LIMIT 1'
+                'SELECT id FROM roles
+                 WHERE name IN (:customer, :klant)
+                 LIMIT 1'
             );
             $roleStatement->execute([
                 'customer' => 'customer',
@@ -154,164 +154,226 @@ class User
     }
 
     public function authenticate(string $email, string $password): ?array
+{
+    $columns = $this->getUserColumns();
+    $nameSelect = isset($columns['name'])
+        ? 'users.name AS full_name'
+        : 'users.first_name, users.last_name';
+
+    $sql = "SELECT
+                users.id,
+                " . $nameSelect . ",
+                users.email,
+                users.phone,
+                users.password_hash,
+                roles.name AS role
+            FROM users
+            INNER JOIN user_roles
+                ON users.id = user_roles.user_id
+            INNER JOIN roles
+                ON user_roles.role_id = roles.id
+            WHERE users.email = :email";
+
+    $statement = $this->database->prepare($sql);
+    $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
+    $statement->execute();
+
+    $user = $statement->fetch(PDO::FETCH_ASSOC);
+
+    // Check whether the user exists and the password is correct.
+    if ($user === false || !password_verify($password, $user['password_hash'])) {
+        return null;
+    }
+
+    $roleNames = [
+        'klant' => 'customer',
+        'monteur' => 'mechanic',
+        'beheerder' => 'admin',
+    ];
+    $role = $roleNames[$user['role']] ?? $user['role'];
+
+    if (isset($columns['name'])) {
+        $nameParts = preg_split('/\s+/', trim((string) $user['full_name'])) ?: []; // preg_split = splitst een string op in meerdere delen op basis van een regex-patroon.
+        $firstName = $nameParts[0] ?? '';
+        array_shift($nameParts);
+        $lastName = implode(' ', $nameParts);
+    } else {
+        $firstName = (string) $user['first_name'];
+        $lastName = (string) $user['last_name'];
+    }
+
+    return [
+        'id' => (int) $user['id'],
+        'first_name' => $firstName,
+        'last_name' => $lastName,
+        'email' => $user['email'],
+        'phone' => $user['phone'],
+        'role' => $role,
+    ];
+}
+
+    public function getProfile(int $userId): ?array
     {
-        $columnStatement = $this->database->query("SHOW COLUMNS FROM users");
-        $columns = $columnStatement->fetchAll(PDO::FETCH_COLUMN);
-
-        if (in_array('first_name', $columns, true) && in_array('last_name', $columns, true)) {
-            $statement = $this->database->prepare(
-                'SELECT id, first_name, last_name, password_hash
-                 FROM users
-                 WHERE email = :email
-                 LIMIT 1'
-            );
-        } else {
-            $statement = $this->database->prepare(
-                'SELECT id, name, password_hash
-                 FROM users
-                 WHERE email = :email
-                 LIMIT 1'
-            );
-        }
-
-        $statement->bindValue(':email', strtolower(trim($email)), PDO::PARAM_STR);
-        $statement->execute();
+        $columns = $this->getUserColumns();
+        $selectName = isset($columns['name'])
+            ? 'name'
+            : 'first_name, last_name';
+        $statement = $this->database->prepare(
+            'SELECT id, ' . $selectName . ', email, phone
+             FROM users
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $statement->execute(['id' => $userId]);
         $user = $statement->fetch();
 
-        if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
+        if ($user === false) {
             return null;
         }
 
-        if (isset($user['first_name'])) {
-            $firstName = (string) $user['first_name'];
-            $lastName = (string) $user['last_name'];
-        } else {
+        if (isset($columns['name'])) {
             $nameParts = preg_split('/\s+/', trim((string) $user['name'])) ?: [];
             $firstName = $nameParts[0] ?? '';
             array_shift($nameParts);
             $lastName = implode(' ', $nameParts);
+        } else {
+            $firstName = (string) $user['first_name'];
+            $lastName = (string) $user['last_name'];
         }
 
-        $roles = $this->getRoles((int) $user['id']);
-
         return [
-            'id' => (int) $user['id'],
             'first_name' => $firstName,
             'last_name' => $lastName,
-            'roles' => $roles,
+            'email' => (string) $user['email'],
+            'phone' => (string) ($user['phone'] ?? ''),
         ];
     }
 
-    public function getRoles(int $userId): array
+    public function getDashboardSummary(int $userId): array
     {
-        $statement = $this->database->prepare(
-            'SELECT r.name
-             FROM roles r
-             INNER JOIN user_roles ur ON ur.role_id = r.id
-             WHERE ur.user_id = :user_id'
+        $vehicleStatement = $this->database->prepare(
+            'SELECT COUNT(*) AS total
+             FROM vehicles
+             WHERE user_id = :user_id'
         );
-        $statement->execute(['user_id' => $userId]);
-        return $statement->fetchAll(PDO::FETCH_COLUMN);
-    }
+        $vehicleStatement->execute(['user_id' => $userId]);
+        $vehicleRow = $vehicleStatement->fetch();
+        $vehicleCount = (int) ($vehicleRow['total'] ?? 0);
 
-    public function countCustomers(): int
-    {
-        $statement = $this->database->prepare(
-            'SELECT COUNT(DISTINCT u.id)
-             FROM users u
-             INNER JOIN user_roles ur ON ur.user_id = u.id
-             INNER JOIN roles r ON r.id = ur.role_id
-             WHERE r.name IN (:customer, :klant)'
-        );
-        $statement->execute(['customer' => 'customer', 'klant' => 'klant']);
-        return (int) $statement->fetchColumn();
-    }
-
-    public function getCustomers(): array
-    {
-        $columnStatement = $this->database->query("SHOW COLUMNS FROM users");
-        $columns = $columnStatement->fetchAll(PDO::FETCH_COLUMN);
-
-        if (in_array('first_name', $columns, true) && in_array('last_name', $columns, true)) {
-            $select = 'u.id, u.first_name, u.last_name, u.email, u.phone';
-        } else {
-            $select = "u.id, u.name AS first_name, '' AS last_name, u.email, u.phone";
-        }
-
-        $statement = $this->database->prepare(
-            'SELECT DISTINCT ' . $select . '
-             FROM users u
-             INNER JOIN user_roles ur ON ur.user_id = u.id
-             INNER JOIN roles r ON r.id = ur.role_id
-             WHERE r.name IN (:customer, :klant)
-             ORDER BY ' . (in_array('first_name', $columns, true) ? 'u.first_name, u.last_name' : 'u.name')
-        );
-        $statement->execute(['customer' => 'customer', 'klant' => 'klant']);
-        return $statement->fetchAll();
-    }
-
-    public function getCustomerDetails(int $customerId): ?array
-    {
-        $columnStatement = $this->database->query("SHOW COLUMNS FROM users");
-        $columns = $columnStatement->fetchAll(PDO::FETCH_COLUMN);
-
-        if (in_array('first_name', $columns, true) && in_array('last_name', $columns, true)) {
-            $select = 'u.id, u.first_name, u.last_name, u.email, u.phone';
-        } else {
-            $select = "u.id, u.name AS first_name, '' AS last_name, u.email, u.phone";
-        }
-
-        $statement = $this->database->prepare(
-            'SELECT ' . $select . '
-             FROM users u
-             INNER JOIN user_roles ur ON ur.user_id = u.id
-             INNER JOIN roles r ON r.id = ur.role_id
-             WHERE u.id = :id
-               AND r.name IN (:customer, :klant)
+        $membershipStatement = $this->database->prepare(
+            'SELECT memberships.end_date
+             FROM memberships
+             INNER JOIN vehicles
+                 ON memberships.vehicle_id = vehicles.id
+             INNER JOIN payments
+                 ON payments.membership_id = memberships.id
+             WHERE vehicles.user_id = :user_id
+               AND payments.status = :paid
+               AND memberships.start_date <= CURDATE()
+               AND memberships.end_date >= CURDATE()
+             ORDER BY memberships.end_date DESC
              LIMIT 1'
         );
-        $statement->execute([
-            'id' => $customerId,
-            'customer' => 'customer',
-            'klant' => 'klant',
+        $membershipStatement->execute([
+            'user_id' => $userId,
+            'paid' => 'paid',
         ]);
-        $customer = $statement->fetch();
+        $membership = $membershipStatement->fetch();
 
-        if ($customer === false) {
-            return null;
+        $callStatement = $this->database->prepare(
+            'SELECT breakdown_calls.created_at, breakdown_calls.status
+             FROM breakdown_calls
+             INNER JOIN memberships
+                 ON breakdown_calls.membership_id = memberships.id
+             INNER JOIN vehicles
+                 ON memberships.vehicle_id = vehicles.id
+             WHERE vehicles.user_id = :user_id
+             ORDER BY breakdown_calls.created_at DESC, breakdown_calls.id DESC
+             LIMIT 1'
+        );
+        $callStatement->execute(['user_id' => $userId]);
+        $latestCall = $callStatement->fetch();
+
+        return [
+            'vehicle_count' => $vehicleCount,
+            'membership_end_date' => $membership !== false ? (string) $membership['end_date'] : null,
+            'latest_call_date' => $latestCall !== false ? (string) $latestCall['created_at'] : null,
+            'latest_call_status' => $latestCall !== false ? (string) $latestCall['status'] : null,
+        ];
+    }
+
+    public function updateProfileField(int $userId, string $field, string $value): void
+    {
+        $columns = $this->getUserColumns();
+        $allowedFields = ['first_name', 'last_name', 'email', 'phone'];
+
+        if (!in_array($field, $allowedFields, true)) {
+            throw new \InvalidArgumentException('Ongeldig profielveld.');
         }
 
-        $vehiclesStatement = $this->database->prepare(
-            'SELECT v.id, v.license_plate, v.brand, v.model, v.color
-             FROM vehicles v
-             WHERE v.user_id = :user_id
-             ORDER BY v.id'
-        );
-        $vehiclesStatement->execute(['user_id' => $customerId]);
-        $customer['vehicles'] = $vehiclesStatement->fetchAll();
+        if ($field === 'email') {
+            $value = strtolower(trim($value));
+            $checkStatement = $this->database->prepare(
+                'SELECT id FROM users WHERE email = :email AND id <> :id LIMIT 1'
+            );
+            $checkStatement->execute(['email' => $value, 'id' => $userId]);
 
-        $membershipsStatement = $this->database->prepare(
-            'SELECT m.id, m.vehicle_id, v.license_plate, m.start_date, m.end_date,
-                    m.base_price_incl_vat, m.discount_percentage
-             FROM memberships m
-             INNER JOIN vehicles v ON v.id = m.vehicle_id
-             WHERE v.user_id = :user_id
-             ORDER BY m.end_date DESC, m.id DESC'
-        );
-        $membershipsStatement->execute(['user_id' => $customerId]);
-        $customer['memberships'] = $membershipsStatement->fetchAll();
+            if ($checkStatement->fetch() !== false) {
+                throw new UserAlreadyExistsException();
+            }
+        }
 
-        return $customer;
+        if (($field === 'first_name' || $field === 'last_name') && isset($columns['name'])) {
+            $profile = $this->getProfile($userId);
+            if ($profile === null) {
+                throw new \RuntimeException('Gebruiker niet gevonden.');
+            }
+
+            $profile[$field] = $value;
+            $statement = $this->database->prepare(
+                'UPDATE users SET name = :name WHERE id = :id'
+            );
+            $statement->execute([
+                'name' => trim($profile['first_name'] . ' ' . $profile['last_name']),
+                'id' => $userId,
+            ]);
+            return;
+        }
+
+        $statement = $this->database->prepare(
+            'UPDATE users SET ' . $field . ' = :value WHERE id = :id'
+        );
+        $statement->execute(['value' => $value, 'id' => $userId]);
     }
 
-    public function hasAdminRole(int $userId): bool
+    private function getUserColumns(): array
     {
-        $roles = $this->getRoles($userId);
-        return in_array('admin', $roles, true)
-            || in_array('beheerder', $roles, true);
+        $columns = [];
+        foreach ($this->database->query('SHOW COLUMNS FROM users') as $column) {
+            $columns[(string) $column['Field']] = true;
+        }
+        return $columns;
+    }
+
+    public function countCustomers()
+    {
+        // Count users with the customer role.
+        $sql = "SELECT COUNT(DISTINCT users.id) AS total
+            FROM users
+            INNER JOIN user_roles
+                ON users.id = user_roles.user_id
+            INNER JOIN roles
+                ON user_roles.role_id = roles.id
+            WHERE roles.name = :role";
+
+        $stmt = $this->database->prepare($sql);
+        $stmt->bindValue(':role', 'customer');
+        $stmt->execute();
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $result['total'];
     }
 }
 
-class UserAlreadyExistsException extends \RuntimeException
-{
-}
+class UserAlreadyExistsException extends \RuntimeException {}
