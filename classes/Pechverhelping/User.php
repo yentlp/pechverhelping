@@ -374,6 +374,112 @@ class User
 
         return $result['total'];
     }
+    public function getCustomers(): array
+    {
+        $columns = $this->getUserColumns();
+
+        if (isset($columns['first_name'], $columns['last_name'])) {
+            $select = 'u.id, u.first_name, u.last_name, u.email, u.phone';
+            $orderBy = 'u.first_name, u.last_name';
+        } else {
+            $select = "u.id, u.name AS first_name, '' AS last_name, u.email, u.phone";
+            $orderBy = 'u.name';
+        }
+
+        $statement = $this->database->prepare(
+            'SELECT DISTINCT ' . $select . '
+             FROM users u
+             INNER JOIN user_roles ur ON ur.user_id = u.id
+             INNER JOIN roles r ON r.id = ur.role_id
+             WHERE r.name IN (:customer, :klant)
+             ORDER BY ' . $orderBy
+        );
+
+        $statement->execute([
+            'customer' => 'customer',
+            'klant' => 'klant',
+        ]);
+
+        return $statement->fetchAll();
+    }
+
+        public function getCustomerDetails(int $customerId): ?array
+    {
+        $columns = $this->getUserColumns();
+
+        if (isset($columns['first_name'], $columns['last_name'])) {
+            $select = 'u.id, u.first_name, u.last_name, u.email, u.phone';
+        } else {
+            $select = "u.id, u.name AS first_name, '' AS last_name, u.email, u.phone";
+        }
+
+        $statement = $this->database->prepare(
+            'SELECT ' . $select . '
+             FROM users u
+             INNER JOIN user_roles ur ON ur.user_id = u.id
+             INNER JOIN roles r ON r.id = ur.role_id
+             WHERE u.id = :id
+               AND r.name IN (:customer, :klant)
+             LIMIT 1'
+        );
+
+        $statement->execute([
+            'id' => $customerId,
+            'customer' => 'customer',
+            'klant' => 'klant',
+        ]);
+
+        $customer = $statement->fetch();
+
+        if ($customer === false) {
+            return null;
+        }
+
+        $vehiclesStatement = $this->database->prepare(
+            'SELECT id, license_plate, brand, model, color
+             FROM vehicles
+             WHERE user_id = :user_id
+             ORDER BY id'
+        );
+
+        $vehiclesStatement->execute(['user_id' => $customerId]);
+        $customer['vehicles'] = $vehiclesStatement->fetchAll();
+
+        $membershipsStatement = $this->database->prepare(
+            'SELECT m.id, m.vehicle_id, v.license_plate, m.start_date, m.end_date,
+                    m.base_price_excl_vat, m.discount_percentage
+             FROM memberships m
+             INNER JOIN vehicles v ON v.id = m.vehicle_id
+             WHERE v.user_id = :user_id
+             ORDER BY m.end_date DESC, m.id DESC'
+        );
+
+        $membershipsStatement->execute(['user_id' => $customerId]);
+        $customer['memberships'] = $membershipsStatement->fetchAll();
+
+        return $customer;
+    }
+
+    public function getRoles(int $userId): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT r.name
+             FROM roles r
+             INNER JOIN user_roles ur ON ur.role_id = r.id
+             WHERE ur.user_id = :user_id'
+        );
+        $statement->execute(['user_id' => $userId]);
+
+        return $statement->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function hasAdminRole(int $userId): bool
+    {
+        $roles = $this->getRoles($userId);
+
+        return in_array('admin', $roles, true)
+            || in_array('beheerder', $roles, true);
+    }
 }
 
 class UserAlreadyExistsException extends \RuntimeException {}
