@@ -83,24 +83,44 @@ class User
                 throw new UserAlreadyExistsException();
             }
 
-            $insertStatement = $this->database->prepare(
-                'INSERT INTO users (first_name, last_name, email, password_hash, phone)
-     VALUES (:first_name, :last_name, :email, :password_hash, :phone)'
-            );
-            $insertStatement->execute([
-                'first_name' => $firstName,
-                'last_name' => $lastName,
-                'email' => $email,
-                'password_hash' => $passwordHash,
-                'phone' => $phone,
-            ]);
+            $columns = $this->getUserColumns();
+
+            if (isset($columns['name'])) {
+                $insertStatement = $this->database->prepare(
+                    'INSERT INTO users (name, email, password_hash, phone)
+                     VALUES (:name, :email, :password_hash, :phone)'
+                );
+                $insertStatement->execute([
+                    'name' => trim($firstName . ' ' . $lastName),
+                    'email' => $email,
+                    'password_hash' => $passwordHash,
+                    'phone' => $phone,
+                ]);
+            } else {
+                $insertStatement = $this->database->prepare(
+                    'INSERT INTO users (first_name, last_name, email, password_hash, phone)
+                     VALUES (:first_name, :last_name, :email, :password_hash, :phone)'
+                );
+                $insertStatement->execute([
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'email' => $email,
+                    'password_hash' => $passwordHash,
+                    'phone' => $phone,
+                ]);
+            }
 
             $userId = (int) $this->database->lastInsertId();
 
             $roleStatement = $this->database->prepare(
-                'SELECT id FROM roles WHERE name = :name'
+                'SELECT id FROM roles
+                 WHERE name IN (:customer, :klant)
+                 LIMIT 1'
             );
-            $roleStatement->execute(['name' => 'customer']);
+            $roleStatement->execute([
+                'customer' => 'customer',
+                'klant' => 'klant',
+            ]);
             $role = $roleStatement->fetch();
 
             if ($role !== false) {
@@ -135,11 +155,14 @@ class User
 
     public function authenticate(string $email, string $password): ?array
 {
-    // Get the user and their role.
+    $columns = $this->getUserColumns();
+    $nameSelect = isset($columns['name'])
+        ? 'users.name AS full_name'
+        : 'users.first_name, users.last_name';
+
     $sql = "SELECT
                 users.id,
-                users.first_name,
-                users.last_name,
+                " . $nameSelect . ",
                 users.email,
                 users.phone,
                 users.password_hash,
@@ -162,13 +185,30 @@ class User
         return null;
     }
 
+    $roleNames = [
+        'klant' => 'customer',
+        'monteur' => 'mechanic',
+        'beheerder' => 'admin',
+    ];
+    $role = $roleNames[$user['role']] ?? $user['role'];
+
+    if (isset($columns['name'])) {
+        $nameParts = preg_split('/\s+/', trim((string) $user['full_name'])) ?: []; // preg_split = splitst een string op in meerdere delen op basis van een regex-patroon.
+        $firstName = $nameParts[0] ?? '';
+        array_shift($nameParts);
+        $lastName = implode(' ', $nameParts);
+    } else {
+        $firstName = (string) $user['first_name'];
+        $lastName = (string) $user['last_name'];
+    }
+
     return [
         'id' => (int) $user['id'],
-        'first_name' => $user['first_name'],
-        'last_name' => $user['last_name'],
+        'first_name' => $firstName,
+        'last_name' => $lastName,
         'email' => $user['email'],
         'phone' => $user['phone'],
-        'role' => $user['role'],
+        'role' => $role,
     ];
 }
 
@@ -202,11 +242,64 @@ class User
         }
 
         return [
-    'first_name' => $firstName,
-    'last_name' => $lastName,
-    'email' => (string) $user['email'],
-    'phone' => (string) ($user['phone'] ?? ''),
-];
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => (string) $user['email'],
+            'phone' => (string) ($user['phone'] ?? ''),
+        ];
+    }
+
+    public function getDashboardSummary(int $userId): array
+    {
+        $vehicleStatement = $this->database->prepare(
+            'SELECT COUNT(*) AS total
+             FROM vehicles
+             WHERE user_id = :user_id'
+        );
+        $vehicleStatement->execute(['user_id' => $userId]);
+        $vehicleRow = $vehicleStatement->fetch();
+        $vehicleCount = (int) ($vehicleRow['total'] ?? 0);
+
+        $membershipStatement = $this->database->prepare(
+            'SELECT memberships.end_date
+             FROM memberships
+             INNER JOIN vehicles
+                 ON memberships.vehicle_id = vehicles.id
+             INNER JOIN payments
+                 ON payments.membership_id = memberships.id
+             WHERE vehicles.user_id = :user_id
+               AND payments.status = :paid
+               AND memberships.start_date <= CURDATE()
+               AND memberships.end_date >= CURDATE()
+             ORDER BY memberships.end_date DESC
+             LIMIT 1'
+        );
+        $membershipStatement->execute([
+            'user_id' => $userId,
+            'paid' => 'paid',
+        ]);
+        $membership = $membershipStatement->fetch();
+
+        $callStatement = $this->database->prepare(
+            'SELECT breakdown_calls.created_at, breakdown_calls.status
+             FROM breakdown_calls
+             INNER JOIN memberships
+                 ON breakdown_calls.membership_id = memberships.id
+             INNER JOIN vehicles
+                 ON memberships.vehicle_id = vehicles.id
+             WHERE vehicles.user_id = :user_id
+             ORDER BY breakdown_calls.created_at DESC, breakdown_calls.id DESC
+             LIMIT 1'
+        );
+        $callStatement->execute(['user_id' => $userId]);
+        $latestCall = $callStatement->fetch();
+
+        return [
+            'vehicle_count' => $vehicleCount,
+            'membership_end_date' => $membership !== false ? (string) $membership['end_date'] : null,
+            'latest_call_date' => $latestCall !== false ? (string) $latestCall['created_at'] : null,
+            'latest_call_status' => $latestCall !== false ? (string) $latestCall['status'] : null,
+        ];
     }
 
     public function updateProfileField(int $userId, string $field, string $value): void
