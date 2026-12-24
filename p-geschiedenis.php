@@ -64,10 +64,6 @@ $mechanicData = $mechanic->getById($mechanicId);
                 </li>
 
                 <li>
-                    <span>Open oproepen</span>
-                </li>
-
-                <li>
                     <a href="p-geschiedenis.php"
                        class="is-active"
                        aria-current="page">
@@ -184,8 +180,6 @@ $mechanicData = $mechanic->getById($mechanicId);
         </aside>
 
     </div>
-
-    <script src="js/p-dashboard.js"></script>
 
 </body>
 </html>

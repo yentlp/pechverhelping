@@ -8,23 +8,22 @@ require_once __DIR__ . '/classes/Pechverhelping/User.php';
 use Pechverhelping\Database\Database;
 use Pechverhelping\User;
 
-// Redirect logged-in users to their dashboard.
-if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
-
-    if ($_SESSION['role'] === 'mechanic') {
-        header('Location: p-dashboard.php');
-        exit;
+$redirectForRoles = static function (array $roles): string {
+    if (in_array('admin', $roles, true) || in_array('beheerder', $roles, true)) {
+        return 'admin-dashboard.php';
     }
-
-    if ($_SESSION['role'] === 'admin') {
-        header('Location: admin-dashboard.php');
-        exit;
+    if (in_array('mechanic', $roles, true) || in_array('monteur', $roles, true)) {
+        return 'p-dashboard.php';
     }
-
-    if ($_SESSION['role'] === 'customer') {
-        header('Location: dashboard.php');
-        exit;
+    if (in_array('customer', $roles, true) || in_array('klant', $roles, true)) {
+        return 'dashboard.php';
     }
+    return 'index.php';
+};
+
+if (isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit;
 }
 
 $errors = [];
@@ -62,31 +61,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['first_name'] = $user['first_name'];
                 $_SESSION['last_name'] = $user['last_name'];
-                $_SESSION['email'] = $user['email'];
-$_SESSION['phone'] = $user['phone'];
                 $_SESSION['role'] = $user['role'];
 
-                // Redirect the user to the dashboard for their role.
-                if ($user['role'] === 'mechanic') {
-                    header('Location: p-dashboard.php');
-                    exit;
-                }
-
-                if ($user['role'] === 'admin') {
-                    header('Location: admin-dashboard.php');
-                    exit;
-                }
-
-                if ($user['role'] === 'customer') {
-                    header('Location: dashboard.php');
-                    exit;
-                }
-
-                // Stop the login if the role is not recognised.
-                session_unset();
-                session_destroy();
-
-                $errors[] = 'Je account heeft geen geldige rol. Neem contact op met een beheerder.';
+                header('Location: ' . $redirectForRoles([$user['role']]));
+                exit;
             }
         } catch (\Throwable $exception) {
             $errors[] = 'Inloggen is momenteel niet mogelijk. Probeer het later opnieuw.';

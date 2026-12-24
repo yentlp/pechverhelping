@@ -19,10 +19,21 @@ use Pechverhelping\Database\Database;
 use Pechverhelping\User;
 use Pechverhelping\Payment;
 
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
 
 // Connect to the database.
 $database = new Database();
 $conn = $database->connect();
+
+$user = new User($conn);
+if (!$user->hasAdminRole((int) $_SESSION['user_id'])) {
+    http_response_code(403);
+    exit('Je hebt geen toegang tot deze pagina.');
+}
 
 $breakdownCall = new BreakdownCall();
 $totalCalls = $breakdownCall->countCalls();
@@ -30,7 +41,6 @@ $closedCalls = $breakdownCall->countClosedCalls();
 $recentClosedCalls = $breakdownCall->getRecentClosedCalls();
 $totalCallCosts = $closedCalls * 100;
 
-$user = new User($conn);
 $totalCustomers = $user->countCustomers();
 
 $payment = new Payment();
@@ -68,7 +78,7 @@ $profitability = $totalMembershipPayments + $totalCallPayments - $totalCallCosts
                     </a>
                 </li>
                 <li>Oproepen</li>
-                <li>Klanten</li>
+                <li><a href="klanten.php">Klanten</a></li>
                 <li>Pechverhelpers</li>
                 <li>Winstgevendheid</li>
                 <li>
