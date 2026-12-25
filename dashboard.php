@@ -31,6 +31,7 @@ $dashboard = [
     'latest_call_status' => null,
 ];
 $loadError = false;
+$expiringMemberships = [];
 
 try {
     $database = (new Database())->connect();
@@ -44,6 +45,7 @@ try {
     }
 
     $dashboard = $user->getDashboardSummary((int) $_SESSION['user_id']);
+    $expiringMemberships = $user->getExpiringMemberships((int) $_SESSION['user_id']);
 } catch (\Throwable $exception) {
     $loadError = true;
 }
@@ -81,36 +83,11 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | Pechverhelping</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 
 <body class="account-page">
-    <header class="header">
-        <div class="container nav">
-            <a href="index.php" class="logo" aria-label="Pechverhelping - naar de startpagina">
-                <span class="logo-icon" aria-hidden="true">↔</span>
-                <span class="logo-text">
-                    <strong>Pechverhelping</strong>
-                    <span>VLAANDEREN • 24/7</span>
-                </span>
-            </a>
-
-            <nav aria-label="Klantmenu">
-                <ul class="account-nav">
-                    <li><a href="dashboard.php" aria-current="page">Dashboard</a></li>
-                    <li><a href="profiel.php">Profiel</a></li>
-                    <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Mijn pechoproepen</a></li>
-                    <li>
-                        <form method="post" action="logout.php" class="logout-form">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-                            <button type="submit" class="account-logout-button">Uitloggen</button>
-                        </form>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    <?php require __DIR__ . '/includes/customer-header.php'; ?>
 
     <main class="account-main">
         <div class="container">
@@ -126,7 +103,26 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
                     Sommige gegevens konden niet worden geladen. Probeer het later opnieuw.
                 </div>
             <?php endif; ?>
+<?php foreach ($expiringMemberships as $membership): ?>
+    <section class="membership-reminder" aria-label="Herinnering lidmaatschap">
+        <h2>Je lidmaatschap verloopt binnenkort</h2>
 
+        <p>
+            Het lidmaatschap voor
+            <strong><?= $escape($membership['license_plate']) ?></strong>
+            verloopt op
+            <strong><?= $escape($formatDate($membership['end_date'])) ?></strong>.
+            Vernieuw je lidmaatschap om ook daarna gebruik te kunnen maken
+            van onze pechverhelping.
+        </p>
+
+        <button type="button" disabled>
+            Lidmaatschap vernieuwen
+        </button>
+
+        <p>Vernieuwen is binnenkort beschikbaar.</p>
+    </section>
+<?php endforeach; ?>
             <section class="dashboard-grid" aria-label="Overzicht">
                 <article class="account-card">
                     <h2>Lidmaatschap</h2>
