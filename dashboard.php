@@ -31,6 +31,7 @@ $dashboard = [
     'latest_call_status' => null,
 ];
 $loadError = false;
+$expiringMemberships = [];
 
 try {
     $database = (new Database())->connect();
@@ -44,6 +45,7 @@ try {
     }
 
     $dashboard = $user->getDashboardSummary((int) $_SESSION['user_id']);
+    $expiringMemberships = $user->getExpiringMemberships((int) $_SESSION['user_id']);
 } catch (\Throwable $exception) {
     $loadError = true;
 }
@@ -81,7 +83,7 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | Pechverhelping</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 
 <body class="account-page">
@@ -101,7 +103,26 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
                     Sommige gegevens konden niet worden geladen. Probeer het later opnieuw.
                 </div>
             <?php endif; ?>
+<?php foreach ($expiringMemberships as $membership): ?>
+    <section class="membership-reminder" aria-label="Herinnering lidmaatschap">
+        <h2>Je lidmaatschap verloopt binnenkort</h2>
 
+        <p>
+            Het lidmaatschap voor
+            <strong><?= $escape($membership['license_plate']) ?></strong>
+            verloopt op
+            <strong><?= $escape($formatDate($membership['end_date'])) ?></strong>.
+            Vernieuw je lidmaatschap om ook daarna gebruik te kunnen maken
+            van onze pechverhelping.
+        </p>
+
+        <button type="button" disabled>
+            Lidmaatschap vernieuwen
+        </button>
+
+        <p>Vernieuwen is binnenkort beschikbaar.</p>
+    </section>
+<?php endforeach; ?>
             <section class="dashboard-grid" aria-label="Overzicht">
                 <article class="account-card">
                     <h2>Lidmaatschap</h2>
