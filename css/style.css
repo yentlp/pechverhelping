@@ -2358,3 +2358,167 @@ a {
         align-self: flex-start;
     }
 }
+
+/* Admin customer details */
+.admin-customer-detail > h2 {
+    margin-bottom: 16px;
+    color: #0e2c50;
+}
+
+.admin-customer-detail > p {
+    margin-bottom: 12px;
+}
+
+.admin-customer-grid {
+    margin-top: 24px;
+}
+
+.admin-customer-card,
+.admin-vehicle-card {
+    padding: 20px;
+    background-color: #fff;
+    border: 1px solid #e1e6ec;
+    border-radius: 12px;
+}
+
+.admin-customer-card h3,
+.admin-customer-vehicles > h3 {
+    margin-bottom: 16px;
+    color: #0e2c50;
+}
+
+.admin-customer-card dl {
+    display: grid;
+    gap: 16px;
+}
+
+.admin-customer-card dt {
+    margin-bottom: 4px;
+    color: #5c6878;
+    font-size: 14px;
+}
+
+.admin-customer-card dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-customer-vehicles {
+    margin-top: 32px;
+}
+
+.admin-vehicle-card {
+    margin-bottom: 16px;
+}
+
+.admin-vehicle-card h4 {
+    margin-bottom: 12px;
+    color: #0e2c50;
+    font-size: 18px;
+}
+
+.admin-vehicle-card > p {
+    margin-bottom: 8px;
+}
+
+.admin-vehicle-card h5 {
+    margin: 20px 0 12px;
+    color: #0e2c50;
+    font-size: 16px;
+}
+
+.admin-membership {
+    margin-top: 12px;
+    padding: 16px;
+    background-color: #eaf1f8;
+    border-radius: 8px;
+}
+
+.admin-membership p + p {
+    margin-top: 8px;
+}
+
+/* Larger screens */
+@media (min-width: 768px) {
+    .admin-customer-card,
+    .admin-vehicle-card {
+        padding: 24px;
+    }
+
+    .admin-customer-card dl {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+}
+
+/* Customer action buttons */
+.admin-customer-edit-button,
+.admin-customer-delete-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.admin-customer-edit-button {
+    background-color: #0e2c50;
+}
+
+.admin-customer-edit-button:hover {
+    background-color: #1b426c;
+}
+
+.admin-customer-delete-button {
+    background-color: #b42318;
+}
+
+.admin-customer-delete-button:hover {
+    background-color: #8f1c13;
+}
+
+.admin-customer-edit-button:focus-visible,
+.admin-customer-delete-button:focus-visible {
+    outline: 3px solid #0e2c50;
+    outline-offset: 3px;
+}
+
+.admin-customer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+/* Admin messages */
+.admin-message {
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+.admin-message-error {
+    color: #8f1c13;
+    background-color: #fff1f0;
+    border-color: #e7aaa5;
+}
+
+.admin-message-success {
+    color: #17613a;
+    background-color: #edf9f1;
+    border-color: #a7d6b7;
+}
+
+.admin-customer-add {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px 0;
+}

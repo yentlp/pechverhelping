@@ -17,6 +17,17 @@ $user = new User($database);
 
 // Only admins can access this page.
 if (!$user->hasAdminRole((int) $_SESSION['user_id'])) {
+    // Redirect users to the dashboard for their role.
+    if (($_SESSION['role'] ?? '') === 'customer') {
+        header('Location: dashboard.php');
+        exit;
+    }
+
+    if (($_SESSION['role'] ?? '') === 'mechanic') {
+        header('Location: p-dashboard.php');
+        exit;
+    }
+
     http_response_code(403);
     exit('Je hebt geen toegang tot deze pagina.');
 }
@@ -128,19 +139,22 @@ if (empty($errors)) {
             <p class="admin-page-label">ADMINOMGEVING</p>
             <h1>Klant aanpassen</h1>
             <p>Pas de gegevens van de klant aan.</p>
+            <p>
+    <a class="admin-customer-link" href="admin-klanten.php?id=<?= (int) $customerId ?>">
+        ← Terug naar klantgegevens
+    </a>
+</p>
         </header>
 
         <?php if (!empty($errors)): ?>
-    <div role="alert">
-        <?php foreach ($errors as $error): ?>
+<div class="admin-message admin-message-error" role="alert">        <?php foreach ($errors as $error): ?>
             <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
 
 <?php if (!empty($successMessage)): ?>
-    <div role="status">
-        <p><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></p>
+<div class="admin-message admin-message-success" role="status">        <p><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></p>
     </div>
 <?php endif; ?>
         <form

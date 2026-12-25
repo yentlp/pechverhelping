@@ -374,6 +374,183 @@ class User
 
         return $result['total'];
     }
+    public function hasActiveMembership(int $customerId): bool
+{
+    // Check whether the customer has a paid and current membership.
+    $sql = "SELECT m.id
+            FROM memberships m
+            INNER JOIN vehicles v ON v.id = m.vehicle_id
+            INNER JOIN payments p ON p.membership_id = m.id
+            WHERE v.user_id = :customer_id
+              AND m.start_date <= CURDATE()
+              AND m.end_date >= CURDATE()
+              AND p.status = :status
+            LIMIT 1";
+
+    $stmt = $this->database->prepare($sql);
+    $stmt->execute([
+        'customer_id' => $customerId,
+        'status' => 'paid',
+    ]);
+
+    return $stmt->fetch() !== false;
+}
+
+public function deleteCustomer(int $customerId): string
+{
+    $this->database->beginTransaction();
+
+    try {
+        // Lock the user while the deletion is being processed.
+        $stmt = $this->database->prepare(
+            'SELECT id FROM users WHERE id = :id FOR UPDATE'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        if ($stmt->fetch() === false) {
+            $this->database->rollBack();
+            return 'not_found';
+        }
+
+        // Check the roles again before deleting the account.
+        $stmt = $this->database->prepare(
+            'SELECT roles.name
+             FROM user_roles
+             INNER JOIN roles ON roles.id = user_roles.role_id
+             WHERE user_roles.user_id = :id
+             FOR UPDATE'
+        );
+        $stmt->execute(['id' => $customerId]);
+        $roles = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        $isCustomer = in_array('customer', $roles, true)
+            || in_array('klant', $roles, true);
+
+        if (!$isCustomer) {
+            $this->database->rollBack();
+            return 'not_found';
+        }
+
+        if (
+            in_array('admin', $roles, true) ||
+            in_array('beheerder', $roles, true) ||
+            in_array('mechanic', $roles, true) ||
+            in_array('monteur', $roles, true)
+        ) {
+            $this->database->rollBack();
+            return 'other_role';
+        }
+
+        // Lock the customer's vehicles and memberships.
+        $stmt = $this->database->prepare(
+            'SELECT id FROM vehicles WHERE user_id = :id FOR UPDATE'
+        );
+        $stmt->execute(['id' => $customerId]);
+        $stmt->fetchAll();
+
+        $stmt = $this->database->prepare(
+            'SELECT memberships.id
+             FROM memberships
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             WHERE vehicles.user_id = :id
+             FOR UPDATE'
+        );
+        $stmt->execute(['id' => $customerId]);
+        $stmt->fetchAll();
+
+        // Check again for a paid and current membership.
+        $stmt = $this->database->prepare(
+            'SELECT memberships.id
+             FROM memberships
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             INNER JOIN payments ON payments.membership_id = memberships.id
+             WHERE vehicles.user_id = :id
+               AND memberships.start_date <= CURDATE()
+               AND memberships.end_date >= CURDATE()
+               AND payments.status = :status
+             LIMIT 1
+             FOR UPDATE'
+        );
+        $stmt->execute([
+            'id' => $customerId,
+            'status' => 'paid',
+        ]);
+
+        if ($stmt->fetch() !== false) {
+            $this->database->rollBack();
+            return 'active_membership';
+        }
+
+        // Delete costs linked to the customer's calls.
+        $stmt = $this->database->prepare(
+            'DELETE company_costs FROM company_costs
+             INNER JOIN breakdown_calls ON breakdown_calls.id = company_costs.breakdown_call_id
+             INNER JOIN memberships ON memberships.id = breakdown_calls.membership_id
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             WHERE vehicles.user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        // Delete payments linked to calls.
+        $stmt = $this->database->prepare(
+            'DELETE payments FROM payments
+             INNER JOIN breakdown_calls ON breakdown_calls.id = payments.breakdown_call_id
+             INNER JOIN memberships ON memberships.id = breakdown_calls.membership_id
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             WHERE vehicles.user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        // Delete payments linked to memberships.
+        $stmt = $this->database->prepare(
+            'DELETE payments FROM payments
+             INNER JOIN memberships ON memberships.id = payments.membership_id
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             WHERE vehicles.user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        // Delete calls and memberships.
+        $stmt = $this->database->prepare(
+            'DELETE breakdown_calls FROM breakdown_calls
+             INNER JOIN memberships ON memberships.id = breakdown_calls.membership_id
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             WHERE vehicles.user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        $stmt = $this->database->prepare(
+            'DELETE memberships FROM memberships
+             INNER JOIN vehicles ON vehicles.id = memberships.vehicle_id
+             WHERE vehicles.user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        // Delete the vehicles, roles and customer account.
+        $stmt = $this->database->prepare(
+            'DELETE FROM vehicles WHERE user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        $stmt = $this->database->prepare(
+            'DELETE FROM user_roles WHERE user_id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        $stmt = $this->database->prepare(
+            'DELETE FROM users WHERE id = :id'
+        );
+        $stmt->execute(['id' => $customerId]);
+
+        $this->database->commit();
+        return 'deleted';
+    } catch (\Throwable $exception) {
+        $this->database->rollBack();
+        throw $exception;
+    }
+}
+
+
     public function getCustomers(): array
     {
         $columns = $this->getUserColumns();
@@ -457,13 +634,16 @@ class User
         $customer['vehicles'] = $vehiclesStatement->fetchAll();
 
         $membershipsStatement = $this->database->prepare(
-            'SELECT m.id, m.vehicle_id, v.license_plate, m.start_date, m.end_date,
-                    m.base_price_excl_vat, m.discount_percentage
-             FROM memberships m
-             INNER JOIN vehicles v ON v.id = m.vehicle_id
-             WHERE v.user_id = :user_id
-             ORDER BY m.end_date DESC, m.id DESC'
-        );
+    'SELECT m.id, m.vehicle_id, v.license_plate, m.start_date, m.end_date,
+            m.base_price_excl_vat, m.discount_percentage,
+            p.status AS payment_status,
+            CURDATE() AS today_date
+     FROM memberships m
+     INNER JOIN vehicles v ON v.id = m.vehicle_id
+     LEFT JOIN payments p ON p.membership_id = m.id
+     WHERE v.user_id = :user_id
+     ORDER BY m.end_date DESC, m.id DESC'
+);
 
         $membershipsStatement->execute(['user_id' => $customerId]);
         $customer['memberships'] = $membershipsStatement->fetchAll();
