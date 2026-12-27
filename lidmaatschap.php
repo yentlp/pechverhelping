@@ -132,30 +132,8 @@ if ($vehicleId === false || $vehicleId === null || $vehicleId <= 0) {
 
 <body class="account-page">
 
-    <header class="header">
-        <div class="container nav">
+        <?php require __DIR__ . '/includes/customer-header.php'; ?>
 
-            <a href="index.php" class="logo"
-                aria-label="Pechverhelping - naar de startpagina">
-
-                <span class="logo-icon" aria-hidden="true">↔</span>
-
-                <span class="logo-text">
-                    <strong>Pechverhelping</strong>
-                    <span>VLAANDEREN • 24/7</span>
-                </span>
-            </a>
-
-            <nav aria-label="Klantmenu">
-                <ul class="account-nav">
-                    <li><a href="dashboard.php">Dashboard</a></li>
-                    <li><a href="profiel.php">Profiel</a></li>
-                    <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                </ul>
-            </nav>
-
-        </div>
-    </header>
 
     <main class="account-main">
         <div class="container payment-container">

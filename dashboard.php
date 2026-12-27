@@ -85,32 +85,7 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
 </head>
 
 <body class="account-page">
-    <header class="header">
-        <div class="container nav">
-            <a href="index.php" class="logo" aria-label="Pechverhelping - naar de startpagina">
-                <span class="logo-icon" aria-hidden="true">↔</span>
-                <span class="logo-text">
-                    <strong>Pechverhelping</strong>
-                    <span>VLAANDEREN • 24/7</span>
-                </span>
-            </a>
-
-            <nav aria-label="Klantmenu">
-                <ul class="account-nav">
-                    <li><a href="dashboard.php" aria-current="page">Dashboard</a></li>
-                    <li><a href="profiel.php">Profiel</a></li>
-                    <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Mijn pechoproepen</a></li>
-                    <li>
-                        <form method="post" action="logout.php" class="logout-form">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-                            <button type="submit" class="account-logout-button">Uitloggen</button>
-                        </form>
-                    </li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    <?php require __DIR__ . '/includes/customer-header.php'; ?>
 
     <main class="account-main">
         <div class="container">

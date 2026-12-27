@@ -64,39 +64,7 @@ $profitability = $totalMembershipPayments + $totalCallPayments - $totalCallCosts
 
 <body class="admin-dashboard-page">
 
-    <header class="admin-header">
-
-        <a href="index.php" class="admin-logo">
-            Pechverhelping
-        </a>
-
-        <nav aria-label="Navigatie admin">
-            <ul class="admin-nav">
-                <li>
-                    <a href="admin-dashboard.php" aria-current="page">
-                        Dashboard
-                    </a>
-                </li>
-                <li>Oproepen</li>
-                <li><a href="klanten.php">Klanten</a></li>
-                <li>Pechverhelpers</li>
-                <li>Winstgevendheid</li>
-                <li>
-                    <form method="post" action="logout.php">
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-
-                        <button type="submit" class="admin-logout-button">
-                            Uitloggen
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-
-    </header>
+    <?php require __DIR__ . '/includes/admin-header.php'; ?>
 
     <main class="admin-main">
 

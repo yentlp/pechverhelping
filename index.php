@@ -2,13 +2,14 @@
 
 require_once __DIR__ . '/bootstrap.php';
 
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $loggedIn = isset($_SESSION['user_id']);
 $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SESSION['last_name'] ?? ''));
 
 ?>
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,9 +36,13 @@ $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SE
                 <ul class="nav-links">
                     <li><a href="#">Home</a></li>
                     <?php if ($loggedIn): ?>
-                        <li><a href="dashboard.php">Dashboard</a></li>
-                    <?php else: ?>
-                        <li><a href="login.php">Inloggen</a></li>
+                        <?php if ($_SESSION['role'] === 'admin'): ?>
+                            <li><a href="admin-dashboard.php">Dashboard</a></li>
+                        <?php elseif ($_SESSION['role'] === 'mechanic'): ?>
+                            <li><a href="p-dashboard.php">Dashboard</a></li>
+                        <?php elseif ($_SESSION['role'] === 'customer'): ?>
+                            <li><a href="dashboard.php">Dashboard</a></li>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </ul>
             </nav>
@@ -306,35 +311,35 @@ $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SE
 
         <!-- ================= CTA ================= -->
         <?php if (!$loggedIn): ?>
-        <section class="cta">
+            <section class="cta">
 
-            <div class="container">
+                <div class="container">
 
-                <p class="eyebrow">KLAAR OM DE STARTEN?</p>
+                    <p class="eyebrow">KLAAR OM DE STARTEN?</p>
 
-                <h2>Maak vandaag nog je account aan</h2>
+                    <h2>Maak vandaag nog je account aan</h2>
 
-                <p>
-                    Bestuurders melden pech met één klik. Takeldiensten ontvangen
-                    oproepen in hun werkgebied. Beheerders houden het volledige
-                    netwerk in handen.
-                </p>
+                    <p>
+                        Bestuurders melden pech met één klik. Takeldiensten ontvangen
+                        oproepen in hun werkgebied. Beheerders houden het volledige
+                        netwerk in handen.
+                    </p>
 
-                <div class="cta-buttons">
+                    <div class="cta-buttons">
 
-                    <a href="register.php" class="btn btn-orange">
-                        Account aanmaken
-                    </a>
+                        <a href="register.php" class="btn btn-orange">
+                            Account aanmaken
+                        </a>
 
-                    <a href="login.php" class="btn btn-dark-outline">
-                        Ik heb al een account
-                    </a>
+                        <a href="login.php" class="btn btn-dark-outline">
+                            Ik heb al een account
+                        </a>
+
+                    </div>
 
                 </div>
 
-            </div>
-
-        </section>
+            </section>
         <?php endif; ?>
 
     </main>
@@ -377,4 +382,5 @@ $fullName = trim((string) ($_SESSION['first_name'] ?? '') . ' ' . (string) ($_SE
     </footer>
 
 </body>
+
 </html>

@@ -18,7 +18,7 @@ if (!$user->hasAdminRole((int) $_SESSION['user_id'])) {
     exit('Je hebt geen toegang tot deze pagina.');
 }
 
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $customerId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $customers = $user->getCustomers();
 $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
@@ -26,22 +26,16 @@ $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
 ?>
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Klanten | Pechverhelping</title>
     <link rel="stylesheet" href="css/style.css?v=8">
 </head>
+
 <body class="admin-dashboard-page">
-    <header class="admin-header">
-        <a href="index.php" class="admin-logo">Pechverhelping</a>
-        <nav aria-label="Navigatie admin">
-            <ul class="admin-nav">
-                <li><a href="admin-dashboard.php">Dashboard</a></li>
-                <li><a href="klanten.php" aria-current="page">Klanten</a></li>
-            </ul>
-        </nav>
-    </header>
+    <?php require __DIR__ . '/includes/admin-header.php'; ?>
 
     <main class="admin-main">
         <header class="admin-page-header">
@@ -53,22 +47,31 @@ $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
         <?php if ($customerId !== false && $customerId !== null): ?>
             <?php if ($customer === null): ?>
                 <p class="admin-customer-empty" role="status">Deze klantgegevens zijn niet beschikbaar of de klant is niet toegelaten.</p>
-                <p><a class="admin-customer-link" href="klanten.php">Terug naar het klantenoverzicht</a></p>
+                <p><a class="admin-customer-link" href="admin-klanten.php">Terug naar het klantenoverzicht</a></p>
             <?php else: ?>
                 <section aria-labelledby="customer-title">
                     <h2 id="customer-title">
                         <?= $escape($customer['first_name']) ?>
                         <?= $escape($customer['last_name']) ?>
                     </h2>
-                    <p><a class="admin-customer-link" href="klanten.php">Terug naar het klantenoverzicht</a></p>
+                    <p><a class="admin-customer-link" href="admin-klanten.php">Terug naar het klantenoverzicht</a></p>
 
                     <div class="admin-customer-grid">
                         <article class="admin-customer-card">
                             <h3>Klantgegevens</h3>
                             <dl>
-                                <div><dt>Naam</dt><dd><?= $escape(trim($customer['first_name'] . ' ' . $customer['last_name'])) ?></dd></div>
-                                <div><dt>E-mailadres</dt><dd><?= $escape($customer['email']) ?></dd></div>
-                                <div><dt>Telefoonnummer</dt><dd><?= $escape($customer['phone'] ?? 'Niet beschikbaar') ?></dd></div>
+                                <div>
+                                    <dt>Naam</dt>
+                                    <dd><?= $escape(trim($customer['first_name'] . ' ' . $customer['last_name'])) ?></dd>
+                                </div>
+                                <div>
+                                    <dt>E-mailadres</dt>
+                                    <dd><?= $escape($customer['email']) ?></dd>
+                                </div>
+                                <div>
+                                    <dt>Telefoonnummer</dt>
+                                    <dd><?= $escape($customer['phone'] ?? 'Niet beschikbaar') ?></dd>
+                                </div>
                             </dl>
                         </article>
 
@@ -79,9 +82,18 @@ $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
                             <?php else: ?>
                                 <?php foreach ($customer['vehicles'] as $vehicle): ?>
                                     <dl>
-                                        <div><dt>Nummerplaat</dt><dd><?= $escape($vehicle['license_plate']) ?></dd></div>
-                                        <div><dt>Merk en model</dt><dd><?= $escape(trim(($vehicle['brand'] ?? '') . ' ' . ($vehicle['model'] ?? ''))) ?: 'Niet beschikbaar' ?></dd></div>
-                                        <div><dt>Kleur</dt><dd><?= $escape($vehicle['color'] ?? 'Niet beschikbaar') ?></dd></div>
+                                        <div>
+                                            <dt>Nummerplaat</dt>
+                                            <dd><?= $escape($vehicle['license_plate']) ?></dd>
+                                        </div>
+                                        <div>
+                                            <dt>Merk en model</dt>
+                                            <dd><?= $escape(trim(($vehicle['brand'] ?? '') . ' ' . ($vehicle['model'] ?? ''))) ?: 'Niet beschikbaar' ?></dd>
+                                        </div>
+                                        <div>
+                                            <dt>Kleur</dt>
+                                            <dd><?= $escape($vehicle['color'] ?? 'Niet beschikbaar') ?></dd>
+                                        </div>
                                     </dl>
                                 <?php endforeach; ?>
                             <?php endif; ?>
@@ -95,10 +107,22 @@ $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
                         <?php else: ?>
                             <?php foreach ($customer['memberships'] as $membership): ?>
                                 <dl>
-                                    <div><dt>Voertuig</dt><dd><?= $escape($membership['license_plate']) ?></dd></div>
-                                    <div><dt>Periode</dt><dd><?= $escape($membership['start_date']) ?> tot <?= $escape($membership['end_date']) ?></dd></div>
-                                    <div><dt>Prijs</dt><dd>EUR <?= $escape(number_format((float) $membership['base_price_incl_vat'], 2, ',', '.')) ?></dd></div>
-                                    <div><dt>Korting</dt><dd><?= $escape(number_format((float) $membership['discount_percentage'], 2, ',', '.')) ?>%</dd></div>
+                                    <div>
+                                        <dt>Voertuig</dt>
+                                        <dd><?= $escape($membership['license_plate']) ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Periode</dt>
+                                        <dd><?= $escape($membership['start_date']) ?> tot <?= $escape($membership['end_date']) ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Basisprijs excl. btw</dt>
+                                        <dd>EUR <?= $escape(number_format((float) $membership['base_price_excl_vat'], 2, ',', '.')) ?></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Korting</dt>
+                                        <dd><?= $escape(number_format((float) $membership['discount_percentage'], 2, ',', '.')) ?>%</dd>
+                                    </div>
                                 </dl>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -127,7 +151,7 @@ $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
                                         <td><?= $escape(trim($customerRow['first_name'] . ' ' . $customerRow['last_name'])) ?></td>
                                         <td><?= $escape($customerRow['email']) ?></td>
                                         <td><?= $escape($customerRow['phone'] ?? 'Niet beschikbaar') ?></td>
-                                        <td><a class="admin-customer-link" href="klanten.php?id=<?= (int) $customerRow['id'] ?>">Gegevens bekijken</a></td>
+                                        <td><a class="admin-customer-link" href="admin-klanten.php?id=<?= (int) $customerRow['id'] ?>">Gegevens bekijken</a></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -138,4 +162,5 @@ $customer = $customerId ? $user->getCustomerDetails((int) $customerId) : null;
         <?php endif; ?>
     </main>
 </body>
+
 </html>

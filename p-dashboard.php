@@ -138,31 +138,7 @@ $today = $days[date('l')] . ' ' . date('j') . ' '
 
 <body class="mechanic-dashboard-page">
 
-    <header class="mechanic-topbar">
-
-        <a href="index.php" class="mechanic-topbar-logo">
-            <span class="mechanic-topbar-logo-icon" aria-hidden="true">↔</span>
-
-            <span>
-                <strong>Pechverhelping</strong>
-                <small>VLAANDEREN • 24/7</small>
-            </span>
-        </a>
-
-        <nav aria-label="Navigatie pechverhelper">
-            <ul class="mechanic-topbar-nav">
-                <li>
-                    <a href="p-dashboard.php" class="is-active" aria-current="page">
-                        Dashboard
-                    </a>
-                </li>
-                <li><a href="p-geschiedenis.php">Geschiedenis</a></li>
-            </ul>
-        </nav>
-
-        <span class="mechanic-topbar-role">Pechverhelper</span>
-
-    </header>
+    <?php require __DIR__ . '/includes/mechanic-header.php'; ?>
 
     <div class="mechanic-layout">
 

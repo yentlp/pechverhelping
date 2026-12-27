@@ -43,40 +43,8 @@ $mechanicData = $mechanic->getById($mechanicId);
 
 <body class="mechanic-dashboard-page">
 
-    <header class="mechanic-topbar">
+        <?php require __DIR__ . '/includes/mechanic-header.php'; ?>
 
-        <a href="p-dashboard.php" class="mechanic-topbar-logo">
-            <span class="mechanic-topbar-logo-icon" aria-hidden="true">
-                ↔
-            </span>
-
-            <span>
-                <strong>Pechverhelping</strong>
-                <small>VLAANDEREN • 24/7</small>
-            </span>
-        </a>
-
-        <nav aria-label="Navigatie pechverhelper">
-            <ul class="mechanic-topbar-nav">
-
-                <li>
-                    <a href="p-dashboard.php">Dashboard</a>
-                </li>
-
-                <li>
-                    <a href="p-geschiedenis.php"
-                       class="is-active"
-                       aria-current="page">
-                        Geschiedenis
-                    </a>
-                </li>
-
-            </ul>
-        </nav>
-
-        <span class="mechanic-topbar-role">Pechverhelper</span>
-
-    </header>
 
     <div class="mechanic-layout">
 

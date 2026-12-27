@@ -40,20 +40,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($errors === []) {
             $registrationStep = 'account opslaan';
             $user->register($registrationData);
-            $successMessage = 'Je account is succesvol aangemaakt.';
-            $formData = [
-                'first_name' => '',
-                'last_name' => '',
-                'email' => '',
-                'phone' => '',
-            ];
+            header('Location: login.php');
+            exit;
         }
     } catch (UserAlreadyExistsException $exception) {
         $errors[] = 'Er bestaat al een account met dit e-mailadres.';
     } catch (\Throwable $exception) {
-    error_log('Registratiefout bij stap: ' . $registrationStep);
-    $errors[] = 'De registratie kon niet worden opgeslagen. Probeer het later opnieuw.';
-}
+        error_log('Registratiefout bij stap: ' . $registrationStep);
+        $errors[] = 'De registratie kon niet worden opgeslagen. Probeer het later opnieuw.';
+    }
 }
 
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
