@@ -1135,6 +1135,34 @@ a {
     margin-bottom: 20px;
 }
 
+.account-intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.current-calls-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.current-calls-page .account-main {
+    flex: 1;
+    width: 100%;
+}
+
+.current-calls-page .container {
+    width: calc(100% - 48px);
+    max-width: none;
+}
+
+.current-calls-page .account-empty-message {
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+}
+
 .dashboard-grid {
     display: grid;
     gap: 20px;
@@ -1176,6 +1204,111 @@ a {
 
 .account-card-link:hover {
     text-decoration: underline;
+}
+
+.account-call-section {
+    margin-top: 28px;
+}
+
+.account-call-section > h2 {
+    color: #0d2e52;
+    margin-bottom: 16px;
+}
+
+.account-history-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.account-history-heading h2 {
+    color: #0d2e52;
+}
+
+.account-history-heading p {
+    color: #667085;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.account-empty-message {
+    padding: 20px;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #667085;
+}
+
+.account-call-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.account-call-card {
+    position: relative;
+    padding: 22px;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+.account-call-card h3 {
+    margin: 18px 0 12px;
+    color: #101828;
+    font-size: 18px;
+}
+
+.account-call-status {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 5px 10px;
+    background: #fff2e6;
+    color: #b54708;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.account-call-status-closed {
+    background: #eaf3ec;
+    color: #287a43;
+}
+
+.account-call-list,
+.account-detail-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 16px;
+}
+
+.account-call-list div,
+.account-detail-list div {
+    display: grid;
+    gap: 2px;
+}
+
+.account-call-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.account-detail-subtitle {
+    margin-top: 24px;
+}
+
+@media (min-width: 700px) {
+    .account-call-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .account-detail-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .account-list {

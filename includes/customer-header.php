@@ -13,7 +13,7 @@
                     <li><a href="dashboard.php" aria-current="page">Dashboard</a></li>
                     <li><a href="profiel.php">Profiel</a></li>
                     <li><a href="voertuigen.php">Mijn voertuigen</a></li>
-                    <li><a href="#">Mijn pechoproepen</a></li>
+                    <li><a href="p-geschiedenis.php">Mijn pechoproepen</a></li>
                     <li>
                         <form method="post" action="logout.php" class="logout-form">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
