@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_customer'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Klanten | Pechverhelping</title>
-    <link rel="stylesheet" href="css/style.css?v=10">
+    <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 
 <body class="admin-dashboard-page">
@@ -113,7 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_customer'])) {
                 <p><a class="admin-customer-link" href="admin-klanten.php">Terug naar het klantenoverzicht</a></p>
 
             <?php else: ?>
-<section class="admin-customer-detail" aria-labelledby="customer-title">                    <h2 id="customer-title">
+                <section class="admin-customer-detail" aria-labelledby="customer-title">
+                    <h2 id="customer-title">
                         <?= $escape($customer['first_name']) ?>
                         <?= $escape($customer['last_name']) ?>
                     </h2>
@@ -124,33 +125,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_customer'])) {
                     </p>
 
                     <div class="admin-customer-actions">
-    <a
-        class="admin-customer-edit-button"
-        href="admin-klant-aanpassen.php?id=<?= (int) $customer['id'] ?>">
-        Klant aanpassen
-    </a>
+                        <a
+                            class="admin-customer-edit-button"
+                            href="admin-klant-aanpassen.php?id=<?= (int) $customer['id'] ?>">
+                            Klant aanpassen
+                        </a>
 
-    <form
-        method="post"
-        action="admin-klanten.php?id=<?= (int) $customer['id'] ?>"
-        onsubmit="return confirm('Wil je deze klant en alle gekoppelde gegevens definitief verwijderen?')">
+                        <form
+                            method="post"
+                            action="admin-klanten.php?id=<?= (int) $customer['id'] ?>"
+                            onsubmit="return confirm('Wil je deze klant en alle gekoppelde gegevens definitief verwijderen?')">
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= $escape($_SESSION['csrf_token']) ?>">
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= $escape($_SESSION['csrf_token']) ?>">
 
-        <button class="admin-customer-delete-button" type="submit" name="delete_customer">
-            Klant verwijderen
-        </button>
-    </form>
-</div>
+                            <button class="admin-customer-delete-button" type="submit" name="delete_customer">
+                                Klant verwijderen
+                            </button>
+                        </form>
+                    </div>
 
-<?php if ($deleteError !== ''): ?>
-    <p class="admin-message admin-message-error" role="alert">
-    <?= $escape($deleteError) ?>
-</p>
-<?php endif; ?>
+                    <?php if ($deleteError !== ''): ?>
+                        <p class="admin-message admin-message-error" role="alert">
+                            <?= $escape($deleteError) ?>
+                        </p>
+                    <?php endif; ?>
 
                     <div class="admin-customer-grid">
                         <article class="admin-customer-card">
@@ -171,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_customer'])) {
                             </dl>
                         </article>
 
-                                            </div>
+                    </div>
 
                     <section class="admin-customer-vehicles" aria-labelledby="vehicles-title">
                         <h3 id="vehicles-title">Voertuigen en lidmaatschappen</h3>
@@ -241,59 +242,80 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_customer'])) {
         <?php else: ?>
             <section class="admin-customers" aria-labelledby="customers-title">
                 <h2 id="customers-title">Klantenoverzicht</h2>
+
+                <div class="admin-customer-search">
+                    <input
+                        type="search"
+                        id="customer-search"
+                        aria-label="Klanten zoeken"
+                        placeholder="Zoek op naam of e-mailadres">
+                </div>
+
                 <?php if (!empty($_SESSION['customer_message'])): ?>
-    <p class="admin-message admin-message-success" role="status">
-    <?= $escape($_SESSION['customer_message']) ?>
-</p>
-    <?php unset($_SESSION['customer_message']); ?>
-<?php endif; ?>
-                <div class="admin-customer-add">
-    <a class="admin-customer-edit-button" href="admin-klant-toevoegen.php">
-        Klant toevoegen
-    </a>
-</div>
-                <?php if ($customers === []): ?>
-                    <p class="admin-customer-empty" role="status">Er zijn nog geen klanten..</p>
-                <?php else: ?>
-                    <div class="admin-customer-table-wrapper">
-                        <table class="admin-customer-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Naam</th>
-                                    <th scope="col">E-mailadres</th>
-                                    <th scope="col">Telefoonnummer</th>
-                                    <th scope="col">Actieve lidmaatschappen</th>
-                                    <th scope="col">Details</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                <?php foreach ($customers as $customerRow): ?>
-                                    <tr>
-                                        <td> <?= $escape(trim($customerRow['first_name'] . ' ' . $customerRow['last_name'])) ?></td>
-
-                                        <td><?= $escape($customerRow['email']) ?></td>
-
-                                        <td> <?= $escape($customerRow['phone'] ?? 'Niet beschikbaar') ?></td>
-
-                                        <td> <?= (int) $customerRow['active_memberships'] ?> </td>
-
-                                        <td>
-                                            <a
-                                                class="admin-customer-link"
-                                                href="admin-klanten.php?id=<?= (int) $customerRow['id'] ?>">
-                                                Gegevens bekijken
-                                            </a>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
+                    <p class="admin-message admin-message-success" role="status">
+                        <?= $escape($_SESSION['customer_message']) ?>
+                    </p>
+                    <?php unset($_SESSION['customer_message']); ?>
                 <?php endif; ?>
+
+                <div class="admin-customer-add">
+                    <a class="admin-customer-edit-button" href="admin-klant-toevoegen.php">
+                        Klant toevoegen
+                    </a>
+                </div>
+
+                <p
+                    id="customer-search-message"
+                    class="admin-customer-empty"
+                    role="status"
+                    <?= $customers !== [] ? 'hidden' : '' ?>>
+                    Er zijn nog geen klanten.
+                </p>
+
+                <div class="admin-customer-table-wrapper" id="customer-table-wrapper"
+                    <?= $customers === [] ? 'hidden' : '' ?>>
+                    <table class="admin-customer-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Naam</th>
+                                <th scope="col">E-mailadres</th>
+                                <th scope="col">Telefoonnummer</th>
+                                <th scope="col">Actieve lidmaatschappen</th>
+                                <th scope="col">Details</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="customer-table-body">
+                            <?php foreach ($customers as $customerRow): ?>
+                                <tr>
+                                    <td><?= $escape(trim($customerRow['first_name'] . ' ' . $customerRow['last_name'])) ?></td>
+
+                                    <td><?= $escape($customerRow['email']) ?></td>
+
+                                    <td><?= $escape($customerRow['phone'] ?? 'Niet beschikbaar') ?></td>
+
+                                    <td><?= (int) $customerRow['active_memberships'] ?></td>
+
+                                    <td>
+                                        <a
+                                            class="admin-customer-link"
+                                            href="admin-klanten.php?id=<?= (int) $customerRow['id'] ?>">
+                                            Gegevens bekijken
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         <?php endif; ?>
     </main>
+
+
+    <?php if ($customerId === false || $customerId === null): ?>
+    <script src="js/admin-klanten.js"></script>
+<?php endif; ?>
 </body>
 
 </html>

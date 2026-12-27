@@ -551,45 +551,52 @@ public function deleteCustomer(int $customerId): string
 }
 
 
-    public function getCustomers(): array
-    {
-        $columns = $this->getUserColumns();
+public function getCustomers(string $search = ''): array
+{
+    $columns = $this->getUserColumns();
 
-        if (isset($columns['first_name'], $columns['last_name'])) {
-            $select = 'u.id, u.first_name, u.last_name, u.email, u.phone';
-            $orderBy = 'u.first_name, u.last_name';
-        } else {
-            $select = "u.id, u.name AS first_name, '' AS last_name, u.email, u.phone";
-            $orderBy = 'u.name';
-        }
-
-        $statement = $this->database->prepare(
-            'SELECT DISTINCT ' . $select . ',
-        (
-            SELECT COUNT(DISTINCT m.id)
-            FROM memberships m
-            INNER JOIN vehicles v ON v.id = m.vehicle_id
-            INNER JOIN payments p ON p.membership_id = m.id
-            WHERE v.user_id = u.id
-              AND m.start_date <= CURDATE()
-              AND m.end_date >= CURDATE()
-              AND p.status = :paid
-        ) AS active_memberships
-     FROM users u
-             INNER JOIN user_roles ur ON ur.user_id = u.id
-             INNER JOIN roles r ON r.id = ur.role_id
-             WHERE r.name IN (:customer, :klant)
-             ORDER BY ' . $orderBy
-        );
-
-        $statement->execute([
-            'customer' => 'customer',
-            'klant' => 'klant',
-            'paid' => 'paid',
-        ]);
-
-        return $statement->fetchAll();
+    if (isset($columns['first_name'], $columns['last_name'])) {
+        $select = 'u.id, u.first_name, u.last_name, u.email, u.phone';
+        $orderBy = 'u.first_name, u.last_name';
+        $searchName = "CONCAT(u.first_name, ' ', u.last_name)";
+    } else {
+        $select = "u.id, u.name AS first_name, '' AS last_name, u.email, u.phone";
+        $orderBy = 'u.name';
+        $searchName = 'u.name';
     }
+
+    $statement = $this->database->prepare(
+        'SELECT DISTINCT ' . $select . ',
+            (
+                SELECT COUNT(DISTINCT m.id)
+                FROM memberships m
+                INNER JOIN vehicles v ON v.id = m.vehicle_id
+                INNER JOIN payments p ON p.membership_id = m.id
+                WHERE v.user_id = u.id
+                  AND m.start_date <= CURDATE()
+                  AND m.end_date >= CURDATE()
+                  AND p.status = :paid
+            ) AS active_memberships
+         FROM users u
+         INNER JOIN user_roles ur ON ur.user_id = u.id
+         INNER JOIN roles r ON r.id = ur.role_id
+         WHERE r.name IN (:customer, :klant)
+           AND (' . $searchName . ' LIKE :search_name OR u.email LIKE :search_email)
+         ORDER BY ' . $orderBy
+    );
+
+    $searchTerm = '%' . trim($search) . '%';
+
+    $statement->execute([
+        'customer' => 'customer',
+        'klant' => 'klant',
+        'paid' => 'paid',
+        'search_name' => $searchTerm,
+        'search_email' => $searchTerm,
+    ]);
+
+    return $statement->fetchAll();
+}
 
     public function getCustomerDetails(int $customerId): ?array
     {

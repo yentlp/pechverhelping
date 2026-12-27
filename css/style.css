@@ -2522,3 +2522,36 @@ a {
     justify-content: flex-end;
     margin: 20px 0;
 }
+
+/* Admin customer search */
+.admin-customer-search {
+    margin-top: 20px;
+}
+
+.admin-customer-search label {
+    display: block;
+    margin-bottom: 6px;
+    color: #0e2c50;
+    font-weight: 600;
+}
+
+.admin-customer-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #b8c5d3;
+    border-radius: 6px;
+    background-color: #fff;
+    font: inherit;
+}
+
+.admin-customer-search input:focus {
+    outline: 2px solid #0e2c50;
+    outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+    .admin-customer-search {
+        max-width: 400px;
+    }
+}
