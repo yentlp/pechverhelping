@@ -215,6 +215,130 @@ class BreakdownCall
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getCustomerCalls($customerId)
+    {
+        $db = new Database();
+        $conn = $db->connect();
+
+        $sql = "SELECT
+                breakdown_calls.id,
+                breakdown_calls.location,
+                breakdown_calls.problem_description,
+                breakdown_calls.created_at,
+                breakdown_calls.status,
+                breakdown_calls.closed_at,
+                vehicles.license_plate,
+                vehicles.brand,
+                vehicles.model,
+                vehicles.color
+            FROM breakdown_calls
+            INNER JOIN memberships
+                ON breakdown_calls.membership_id = memberships.id
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            WHERE vehicles.user_id = :customer_id
+            AND breakdown_calls.status <> 'closed'
+            ORDER BY breakdown_calls.created_at DESC, breakdown_calls.id DESC";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':customer_id', $customerId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getCustomerHistory($customerId)
+    {
+        $db = new Database();
+        $conn = $db->connect();
+
+        $sql = "SELECT
+                breakdown_calls.id,
+                breakdown_calls.location,
+                breakdown_calls.problem_description,
+                breakdown_calls.created_at,
+                breakdown_calls.status,
+                breakdown_calls.closed_at,
+                breakdown_calls.resolution_notes,
+                vehicles.license_plate,
+                vehicles.brand,
+                vehicles.model,
+                vehicles.color
+            FROM breakdown_calls
+            INNER JOIN memberships
+                ON breakdown_calls.membership_id = memberships.id
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            WHERE vehicles.user_id = :customer_id
+            AND breakdown_calls.status = 'closed'
+            ORDER BY breakdown_calls.closed_at DESC, breakdown_calls.id DESC";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':customer_id', $customerId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countCustomerHistoryLastYear($customerId)
+    {
+        $db = new Database();
+        $conn = $db->connect();
+
+        $sql = "SELECT COUNT(*) AS total
+            FROM breakdown_calls
+            INNER JOIN memberships
+                ON breakdown_calls.membership_id = memberships.id
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            WHERE vehicles.user_id = :customer_id
+            AND breakdown_calls.status = 'closed'
+            AND breakdown_calls.closed_at >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':customer_id', $customerId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int) ($result['total'] ?? 0);
+    }
+
+    public function getCustomerCall($callId, $customerId)
+    {
+        $db = new Database();
+        $conn = $db->connect();
+
+        $sql = "SELECT
+                breakdown_calls.id,
+                breakdown_calls.location,
+                breakdown_calls.problem_description,
+                breakdown_calls.created_at,
+                breakdown_calls.status,
+                breakdown_calls.closed_at,
+                breakdown_calls.resolution_notes,
+                breakdown_calls.mechanic_id,
+                vehicles.license_plate,
+                vehicles.brand,
+                vehicles.model,
+                vehicles.color
+            FROM breakdown_calls
+            INNER JOIN memberships
+                ON breakdown_calls.membership_id = memberships.id
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            WHERE breakdown_calls.id = :call_id
+            AND vehicles.user_id = :customer_id
+            LIMIT 1";
+
+        $stmt = $conn->prepare($sql);
+        $stmt->bindValue(':call_id', $callId, PDO::PARAM_INT);
+        $stmt->bindValue(':customer_id', $customerId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $call = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $call !== false ? $call : null;
+    }
+
     public function countCalls()
 {
     // Connect to the database.

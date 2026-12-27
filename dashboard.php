@@ -95,7 +95,10 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
                 <p class="eyebrow">KLANTENZONE</p>
                 <h1 id="dashboard-title">Welkom<?= $fullName !== '' ? ', ' . $escape($fullName) : '' ?></h1>
                 <p>Hier zie je jouw lidmaatschap, je voertuigen en je laatste pechoproep.</p>
-                <a href="#" class="btn btn-orange">Pechoproep plaatsen</a>
+                <div class="account-intro-actions">
+                    <a href="#" class="btn btn-orange">Pechoproep plaatsen</a>
+                    <a href="p-geschiedenis.php?view=current" class="btn btn-outline">Mijn huidige oproep bekijken</a>
+                </div>
             </section>
 
             <?php if ($loadError): ?>
@@ -142,7 +145,7 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
                     <h2>Laatste pechoproep</h2>
                     <p class="account-card-value"><?= $escape($formatDate($dashboard['latest_call_date'])) ?></p>
                     <p class="account-card-text"><?= $escape($latestCallStatus) ?></p>
-                    <a href="#" class="account-card-link">Alle oproepen bekijken</a>
+                    <a href="p-geschiedenis.php" class="account-card-link">Alle oproepen bekijken</a>
                 </article>
             </section>
 
