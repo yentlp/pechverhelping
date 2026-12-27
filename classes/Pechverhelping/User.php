@@ -249,6 +249,37 @@ class User
         ];
     }
 
+    public function getExpiringMemberships(int $userId): array
+{
+    // Get paid, active memberships that expire within one month.
+    $sql = "SELECT
+                memberships.id,
+                memberships.end_date,
+                vehicles.license_plate
+            FROM memberships
+            INNER JOIN vehicles
+                ON memberships.vehicle_id = vehicles.id
+            WHERE vehicles.user_id = :user_id
+              AND memberships.start_date <= CURDATE()
+              AND memberships.end_date >= CURDATE()
+              AND memberships.end_date <= DATE_ADD(CURDATE(), INTERVAL 1 MONTH)
+              AND EXISTS (
+                  SELECT 1
+                  FROM payments
+                  WHERE payments.membership_id = memberships.id
+                    AND payments.status = :status
+              )
+            ORDER BY memberships.end_date ASC, memberships.id ASC";
+
+    $stmt = $this->database->prepare($sql);
+    $stmt->execute([
+        'user_id' => $userId,
+        'status' => 'paid',
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
     public function getDashboardSummary(int $userId): array
     {
         $vehicleStatement = $this->database->prepare(

@@ -2555,3 +2555,47 @@ a {
         max-width: 400px;
     }
 }
+
+/* Membership expiry reminder */
+.membership-reminder {
+    margin-bottom: 24px;
+    padding: 20px;
+    color: #0e2c50;
+    background-color: #fff7ed;
+    border: 1px solid #f0c49b;
+    border-radius: 12px;
+}
+
+.membership-reminder h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
+}
+
+.membership-reminder p {
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.membership-reminder button {
+    padding: 12px 20px;
+    color: #fff;
+    background-color: #7a8794;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: not-allowed;
+}
+
+.membership-reminder button + p {
+    margin-top: 8px;
+    margin-bottom: 0;
+    color: #5c6878;
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    .membership-reminder {
+        padding: 24px;
+    }
+}
