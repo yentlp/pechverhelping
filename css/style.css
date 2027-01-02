@@ -2599,3 +2599,42 @@ a {
         padding: 24px;
     }
 }
+
+/* =========================
+   LIDMAATSCHAP AANVRAGEN
+========================= */
+
+.membership-layout {
+    display: grid;
+    gap: 20px;
+}
+
+.membership-layout .account-form-card {
+    max-width: none;
+}
+
+.membership-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.membership-checkbox input {
+    width: auto;
+    min-height: 0;
+}
+
+.membership-total-label {
+    color: #667085;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+@media (min-width: 700px) {
+    .membership-layout {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: start;
+    }
+}
