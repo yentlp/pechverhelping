@@ -2599,3 +2599,32 @@ a {
         padding: 24px;
     }
 }
+
+/* ==========================================================
+   PECHVERHELPER STATUS AANPASSEN
+   ========================================================== */
+.status-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.status-layout [hidden] {
+    display: none;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #fdece0;
+    color: #b24a0b;
+    font-weight: 700;
+}
+
+@media (max-width: 800px) {
+    .status-layout {
+        grid-template-columns: 1fr;
+    }
+}
