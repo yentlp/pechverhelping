@@ -2599,3 +2599,70 @@ a {
         padding: 24px;
     }
 }
+
+/* ==========================================================
+   PECHOPROEP PLAATSEN
+   ========================================================== */
+.breakdown-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.breakdown-layout [hidden] {
+    display: none;
+}
+
+.breakdown-confirmation {
+    grid-column: 1 / -1;
+}
+
+.register-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cfcfcf;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+    min-height: 110px;
+}
+
+.register-field .breakdown-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    font-weight: normal;
+}
+
+.register-field .breakdown-checkbox input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 auto;
+}
+
+.register-field .breakdown-checkbox > span {
+    color: inherit;
+}
+
+.breakdown-confirmation > p {
+    margin: 8px 0 24px;
+}
+
+.breakdown-steps {
+    margin: 0 0 16px;
+    padding-left: 20px;
+    line-height: 1.6;
+}
+
+.breakdown-danger {
+    margin: 0;
+}
+
+@media (max-width: 800px) {
+    .breakdown-layout {
+        grid-template-columns: 1fr;
+    }
+}
