@@ -2599,3 +2599,64 @@ a {
         padding: 24px;
     }
 }
+
+/* ==========================================================
+   PECHVERHELPER DOSSIER AFSLUITEN
+   ========================================================== */
+.closing-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.closing-layout [hidden] {
+    display: none;
+}
+
+.closing-layout textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cfcfcf;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+    min-height: 110px;
+}
+
+.closing-note {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fdece0;
+    color: #b24a0b;
+}
+
+.register-field .closing-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    font-weight: normal;
+}
+
+.register-field .closing-checkbox input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 auto;
+}
+
+.register-field .closing-checkbox > span {
+    color: inherit;
+}
+
+.closing-confirmation > p {
+    margin: 8px 0 24px;
+}
+
+@media (max-width: 800px) {
+    .closing-layout {
+        grid-template-columns: 1fr;
+    }
+}
