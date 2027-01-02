@@ -128,7 +128,7 @@ $latestCallStatus = $dashboard['latest_call_status'] === null
                     <h2>Lidmaatschap</h2>
                     <p class="account-card-value"><?= $dashboard['membership_end_date'] === null ? 'Niet actief' : 'Actief' ?></p>
                     <p class="account-card-text"><?= $dashboard['membership_end_date'] === null ? 'Er is geen betaald actief lidmaatschap' : 'Geldig tot ' . $escape($formatDate($dashboard['membership_end_date'])) ?></p>
-                    <a href="#" class="account-card-link">Lidmaatschap bekijken</a>
+                    <a href="lidmaatschap-aanvragen.php" class="account-card-link">Lidmaatschap bekijken</a>
                 </article>
 
                 <article class="account-card">
